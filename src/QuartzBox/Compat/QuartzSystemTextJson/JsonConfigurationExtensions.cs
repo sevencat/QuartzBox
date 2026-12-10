@@ -1,0 +1,60 @@
+#nullable enable
+#pragma warning disable CS8600, CS8601, CS8602, CS8603, CS8604, CS8618, CS8619, CS8625
+using System;
+using System.Text.Json;
+
+using Quartz.Converters;
+using Quartz.Serialization.SystemTextJson;
+using Quartz.Simpl;
+using Quartz.Triggers;
+
+namespace Quartz;
+
+public static class JsonConfigurationExtensions
+{
+    /// <summary>
+    /// Use System.Text.Json as data serialization strategy.
+    /// </summary>
+    public static void UseSystemTextJsonSerializer(
+        this SchedulerBuilder.PersistentStoreOptions persistentStoreOptions,
+        Action<SystemTextJsonSerializerOptions>? configure = null)
+    {
+        var options = new SystemTextJsonSerializerOptions();
+        configure?.Invoke(options);
+        persistentStoreOptions.UseSerializer<SystemTextJsonObjectSerializer>();
+    }
+
+    internal static JsonSerializerOptions AddQuartzConverters(this JsonSerializerOptions options, bool newtonsoftCompatibilityMode)
+    {
+        options.Converters.Add(new CalendarConverter(newtonsoftCompatibilityMode));
+        options.Converters.Add(new CronExpressionConverter());
+        options.Converters.Add(new DictionaryConverter());
+        options.Converters.Add(new JobDataMapConverter());
+        options.Converters.Add(new JobKeyConverter());
+        options.Converters.Add(new TriggerKeyConverter());
+        options.Converters.Add(new NameValueCollectionConverter());
+        options.Converters.Add(new TriggerConverter());
+        return options;
+    }
+}
+
+public class SystemTextJsonSerializerOptions
+{
+    /// <summary>
+    /// Add serializer for custom trigger
+    /// </summary>
+    public SystemTextJsonSerializerOptions AddTriggerSerializer<TTrigger>(ITriggerSerializer serializer) where TTrigger : ITrigger
+    {
+        SystemTextJsonObjectSerializer.AddTriggerSerializer<TTrigger>(serializer);
+        return this;
+    }
+
+    /// <summary>
+    /// Add serializer for custom calendar
+    /// </summary>
+    public SystemTextJsonSerializerOptions AddCalendarSerializer<TCalendar>(ICalendarSerializer serializer) where TCalendar : ICalendar
+    {
+        SystemTextJsonObjectSerializer.AddCalendarSerializer<TCalendar>(serializer);
+        return this;
+    }
+}

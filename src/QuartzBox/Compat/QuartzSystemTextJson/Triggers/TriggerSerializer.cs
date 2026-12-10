@@ -1,0 +1,36 @@
+#nullable enable
+#pragma warning disable CS8600, CS8601, CS8602, CS8603, CS8604, CS8618, CS8619, CS8625
+using System.Text.Json;
+
+namespace Quartz.Triggers;
+
+public interface ITriggerSerializer
+{
+    string TriggerTypeForJson { get; }
+
+    IScheduleBuilder CreateScheduleBuilder(JsonElement jsonElement, JsonSerializerOptions options);
+
+    void SerializeFields(Utf8JsonWriter writer, ITrigger trigger, JsonSerializerOptions options);
+
+    void DeserializeFields(ITrigger trigger, JsonElement jsonElement, JsonSerializerOptions options);
+}
+
+public abstract class TriggerSerializer<TTrigger> : ITriggerSerializer where TTrigger : ITrigger
+{
+    public abstract string TriggerTypeForJson { get; }
+
+    public abstract IScheduleBuilder CreateScheduleBuilder(JsonElement jsonElement, JsonSerializerOptions options);
+
+    void ITriggerSerializer.SerializeFields(Utf8JsonWriter writer, ITrigger trigger, JsonSerializerOptions options) => SerializeFields(writer, (TTrigger) trigger, options);
+
+    protected abstract void SerializeFields(Utf8JsonWriter writer, TTrigger trigger, JsonSerializerOptions options);
+
+    void ITriggerSerializer.DeserializeFields(ITrigger trigger, JsonElement jsonElement, JsonSerializerOptions options)
+    {
+        DeserializeFields((TTrigger) trigger, jsonElement, options);
+    }
+
+    protected virtual void DeserializeFields(TTrigger trigger, JsonElement jsonElement, JsonSerializerOptions options)
+    {
+    }
+}

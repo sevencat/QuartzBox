@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>QuartzBox</RootNamespace>
+    <!-- 工程名与程序集名保持 QuartzBox，只有 NuGet 包加 Sevencat 前缀 -->
+    <PackageId>Sevencat.QuartzBox</PackageId>
+    <IsPackable>true</IsPackable>
+    <Description>Quartz.NET 3 hosting integration, System.Text.Json job store support and an embedded Quasar dashboard, with a pluggable job execution history.</Description>
+    <PackageTags>quartz;scheduler;jobs;dashboard;aspnetcore;cron;system-text-json</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 单包方案：Dashboard 与核心在同一个程序集，宿主只需要装卸载时自带的 ASP.NET Core 共享框架 -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Quartz" />
+    <!-- Quartz 3.x 的 DI 集成、Hosting 与 System.Text.Json 序列化都内置在 Compat/ 下，
+         整套只依赖 Quartz 本身，没有任何 Quartz.* 附加包。 -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="QuartzBox.Tests" />
+  </ItemGroup>
+
+  <!--
+    内置管理页面（单文件 html）：只保留 gzip 预压缩版本并内嵌进程序集，
+    发布产物里不再有 WebUI 目录。运行期由页面端点从嵌入资源读取。
+    产物由 web/ 工程生成：`npm run build` 会把 index.html.gz 写回这里。
+  -->
+  <ItemGroup>
+    <None Remove="WebUI\index.html.gz" Condition="Exists('WebUI\index.html.gz')" />
+    <EmbeddedResource Include="WebUI\index.html.gz"
+                      Condition="Exists('WebUI\index.html.gz')"
+                      LogicalName="QuartzBox.WebUI.index.html.gz" />
+  </ItemGroup>
+
+</Project>

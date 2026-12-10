@@ -1,0 +1,26 @@
+---
+description: BeadSharp (bds) 任务追踪与依赖管理规范
+alwaysApply: true
+enabled: true
+updatedAt: 2026-12-10T22:47:21.437+08:00
+provider: 
+---
+
+<!-- bds-agent-instructions-v1 -->
+
+# 任务追踪与依赖管理规范 (BeadSharp / bds)
+
+本项目使用本地 SQLite 版的 `bds`（BeadSharp）管理开发任务与依赖关系，状态目录是 `.bdsharp/`
+（不要手工编辑其中的文件，也不要使用 bd 的 `.beads/`）。在执行任何编码工作前，请严格遵循以下流程：
+
+1. **查阅待办**：开始新会话或接手需求时，先在终端运行 `bds ready` 查看当前无阻塞的可执行任务，或运行 `bds list` 了解整体进度。
+2. **拆分与建单**：遇到复杂多步骤需求时，先用 `bds create "任务标题" --type task --priority 1` 创建任务，并用 `bds dep add <子任务ID> <前置任务ID>` 绑定依赖关系。
+3. **状态流转**：开始修改代码前，执行 `bds update <ID> --status in_progress` 认领任务；完成编码并验证通过后，立即执行 `bds close <ID> --reason "完成说明"` 关闭任务。
+4. **同步导出**：每次阶段性结束或准备提交 Git 前，运行 `bds sync --flush-only` 确保数据已刷新到 `.bdsharp/issues.jsonl`。
+
+补充约定：
+
+- 优先级 `0`=最高（P0）… `4`=backlog；常用类型 `task`/`bug`/`feature`/`epic`/`chore`。
+- `bds blocked` 查看被阻塞项，`bds dep cycles` 检查循环依赖，`bds dep tree <ID>` 查看依赖树。
+- 需要完整工作流上下文时运行 `bds prime`；单个命令的参数用 `bds <command> --help`。
+<!-- end-bds-agent-instructions -->
