@@ -22,4 +22,13 @@
     <ProjectReference Include="..\..\src\QuartzBox\QuartzBox.csproj" />
   </ItemGroup>
 
+  <!--
+    这些测试会启动真实的调度器与 Kestrel 容器。并行跑时大量宿主共用同一个 .NET 线程池，
+    Quartz 的触发线程会被饿住，导致「任务没在超时内跑起来」这类假失败。
+    因此整套测试串行执行（配置见 xunit.runner.json）。
+  -->
+  <ItemGroup>
+    <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

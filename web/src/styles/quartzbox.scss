@@ -1,0 +1,114 @@
+// QuartzBox 的共享视觉约定。
+// 约定见 docs 里的设计说明：不引图标字体、不引图表库、不用外部字体，
+// 所以这里只定义排版与状态语义，具体组件仍然用 Quasar。
+//
+// 状态配色固定为：
+//   运行中/正常 = 绿   暂停 = 琥珀   阻塞 = 灰蓝
+//   错误/失败  = 红   已完成/取消 = 灰   错过触发 = 橙
+
+/* ---------- 排版 ---------- */
+
+// 系统字体栈：单文件产物离线可用，不依赖任何 Web 字体。
+body {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Microsoft YaHei',
+    'PingFang SC',
+    'Hiragino Sans GB',
+    Roboto,
+    sans-serif;
+}
+
+// 等宽字体：用于 key、cron 表达式、ID 这类需要逐字比对的文本。
+.qb-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+// 次要文字。用两层 RGBA 而不是 grey-7，深色模式下对比度才够（>= 4.5:1）。
+.qb-muted {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.body--dark .qb-muted {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- 列表与分组 ---------- */
+
+// 按小时/按天的分组标题底色，深浅模式各一档。
+.qb-group-header {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.body--dark .qb-group-header {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+// 列表行被选中（批量操作）。
+.qb-row-selected {
+  background: rgba(25, 118, 210, 0.08);
+}
+
+.body--dark .qb-row-selected {
+  background: rgba(144, 202, 249, 0.12);
+}
+
+// 需要危险提示的卡片（逾期、失败集中区）。
+.qb-danger-card {
+  border-color: var(--q-negative);
+}
+
+// 带圆角的边框容器（QList / QTable 包一层时用）。
+.qb-rounded {
+  border-radius: 4px;
+}
+
+// 长字符串（目标 key、用户主体等）允许换行，避免表格被迫横向滚动。
+.qb-break {
+  word-break: break-all;
+}
+
+/* ---------- 状态语义 ---------- */
+
+.qb-level-ok {
+  color: var(--q-positive);
+}
+
+.qb-level-info {
+  color: var(--q-info);
+}
+
+.qb-level-warn {
+  color: #ef6c00; // orange-8：深浅模式下都能看清
+}
+
+.qb-level-block {
+  color: var(--q-negative);
+}
+
+.qb-level-unknown {
+  color: var(--q-grey-6);
+}
+
+/* ---------- 可访问性 ---------- */
+
+// 键盘焦点环必须可见：Quasar 默认只给部分控件加，这里统一补一层。
+a:focus-visible,
+button:focus-visible,
+.q-btn:focus-visible,
+.q-item:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--q-primary);
+  outline-offset: 2px;
+}
+
+// 有人把系统动效关掉时，不要再播放过渡。
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

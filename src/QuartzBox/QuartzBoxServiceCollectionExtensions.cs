@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Quartz;
 using QuartzBox.Hosting;
 
@@ -46,6 +47,54 @@ public static class QuartzBoxServiceCollectionExtensions
         services.TryAddSingleton<IQuartzBoxEventLog>(static _ => new QuartzBoxEventLog());
         services.TryAddSingleton<QuartzBoxSchedulerListener>();
 
+        // 任务类型目录：宿主在配置委托里登记，这里按配置期实例注册（之后再登记也不会生效）。
+        services.TryAddSingleton(options.JobCatalog);
+
+        // Dashboard 的授权与内嵌资源：宿主可以注册自己的 IQuartzBoxAuthorizer 覆盖默认实现。
+        services.TryAddSingleton<IQuartzBoxAuthorizer, LoopbackOrTokenAuthorizer>();
+        services.TryAddSingleton<IWebUiAsset, EmbeddedWebUiAsset>();
+
+        // 写操作的审计与暂停原因：默认进程内实现，可被宿主替换成数据库版本。
+        services.TryAddSingleton<IQuartzBoxAuditStore, InMemoryQuartzBoxAuditStore>();
+        services.TryAddSingleton<IQuartzBoxPauseReasonStore, InMemoryQuartzBoxPauseReasonStore>();
+
+        var historyEnabled = options.EnableExecutionHistory;
+
+        if (historyEnabled)
+        {
+            services.TryAddSingleton(options);
+            services.TryAddSingleton<IJobExecutionStore>(static provider =>
+            {
+                var configured = provider.GetRequiredService<QuartzBoxOptions>();
+                return new InMemoryJobExecutionStore(configured.HistoryCapacity, configured.HistoryRetention);
+            });
+            services.TryAddSingleton(static provider =>
+            {
+                var metrics = new QuartzBoxHistoryMetrics
+                {
+                    BufferCapacity = provider.GetRequiredService<QuartzBoxOptions>().HistoryBufferCapacity,
+                };
+                return metrics;
+            });
+            services.TryAddSingleton<JobExecutionWriter>();
+            services.TryAddSingleton<QuartzBoxExecutionListener>();
+
+            // 注意顺序：这两个托管服务必须在 QuartzHostedService 之前注册。
+            // 宿主关停时按注册的逆序停止，于是 Quartz 先停（等待运行中的任务结束），
+            // 写入与裁剪后停（把剩余记录落库）。
+            services.AddHostedService(static provider => new JobExecutionFlushService(
+                provider.GetRequiredService<JobExecutionWriter>(),
+                provider.GetRequiredService<IJobExecutionStore>(),
+                provider.GetRequiredService<QuartzBoxHistoryMetrics>(),
+                provider.GetRequiredService<QuartzBoxOptions>(),
+                provider.GetRequiredService<ILogger<JobExecutionFlushService>>()));
+
+            services.AddHostedService(static provider => new JobExecutionRetentionService(
+                provider.GetRequiredService<IJobExecutionStore>(),
+                provider.GetRequiredService<QuartzBoxOptions>(),
+                provider.GetRequiredService<ILogger<JobExecutionRetentionService>>()));
+        }
+
         // 第二次调用 AddQuartz 只是追加配置，Quartz 的核心服务用 TryAdd 保护，不会重复注册。
         services.AddQuartz(quartz =>
         {
@@ -54,6 +103,15 @@ public static class QuartzBoxServiceCollectionExtensions
             // 通过工厂注册，监听器实例由容器解析（可注入 ILogger / 事件日志等）。
             quartz.AddSchedulerListener<QuartzBoxSchedulerListener>(
                 static provider => provider.GetRequiredService<QuartzBoxSchedulerListener>());
+
+            if (historyEnabled)
+            {
+                // 同一个单例同时挂到 job 监听器与 trigger 监听器上。
+                quartz.AddJobListener<QuartzBoxExecutionListener>(
+                    static provider => provider.GetRequiredService<QuartzBoxExecutionListener>());
+                quartz.AddTriggerListener<QuartzBoxExecutionListener>(
+                    static provider => provider.GetRequiredService<QuartzBoxExecutionListener>());
+            }
         });
 
         // XMLSchedulingDataProcessor 的构造函数会立刻从 Quartz 的静态 LogProvider 取 logger。

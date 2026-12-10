@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import { fileURLToPath, URL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { quasar, transformAssetUrls } from '@quasar/vite-plugin'
 import { viteSingleFile } from 'vite-plugin-singlefile'
@@ -10,6 +11,11 @@ export default defineConfig({
   // 单文件产物用相对引用，部署到任意子路径都不会出现资源 404
   base: './',
   plugins: [vue({ template: { transformAssetUrls } }), quasar(), viteSingleFile()],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
   build: {
     target: 'es2020',
     cssCodeSplit: false,
