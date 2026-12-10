@@ -417,9 +417,7 @@ public static class ServiceCollectionExtensions
     /// Add job to underlying service collection. This API maybe change!
     /// </summary>
     public static IServiceCollectionQuartzConfigurator AddJob<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+    [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
     T>(
         this IServiceCollectionQuartzConfigurator options,
         Action<IJobConfigurator> configure) where T : IJob
@@ -431,9 +429,7 @@ public static class ServiceCollectionExtensions
     /// Add job to underlying service collection. This API maybe change!
     /// </summary>
     public static IServiceCollectionQuartzConfigurator AddJob<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+    [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
     T>(
         this IServiceCollectionQuartzConfigurator options,
         Action<IServiceProvider, IJobConfigurator> configure) where T : IJob
@@ -445,9 +441,7 @@ public static class ServiceCollectionExtensions
     /// Add job to underlying service collection. This API maybe change!
     /// </summary>
     public static IServiceCollectionQuartzConfigurator AddJob<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+    [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
     T>(
         this IServiceCollectionQuartzConfigurator options,
         JobKey? jobKey,
@@ -460,9 +454,7 @@ public static class ServiceCollectionExtensions
     /// Add job to underlying service collection. This API maybe change!
     /// </summary>
     public static IServiceCollectionQuartzConfigurator AddJob<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+    [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
     T>(
         this IServiceCollectionQuartzConfigurator options,
         JobKey? jobKey = null,
@@ -476,9 +468,7 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollectionQuartzConfigurator AddJob(
         this IServiceCollectionQuartzConfigurator options,
-#if NET6_0_OR_GREATER
-           [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         Type jobType,
         JobKey? jobKey,
         Action<IJobConfigurator> configure)
@@ -491,9 +481,7 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollectionQuartzConfigurator AddJob(
         this IServiceCollectionQuartzConfigurator options,
-#if NET6_0_OR_GREATER
-           [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         Type jobType,
         JobKey? jobKey = null,
         Action<IServiceProvider, IJobConfigurator>? configure = null)
@@ -526,7 +514,6 @@ public static class ServiceCollectionExtensions
 
         return options;
     }
-
 
     /// <summary>
     /// Add trigger to underlying service collection. This API maybe change!
@@ -577,9 +564,7 @@ public static class ServiceCollectionExtensions
     /// Schedule job with trigger to underlying service collection. This API maybe change!
     /// </summary>
     public static IServiceCollectionQuartzConfigurator ScheduleJob<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+    [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
     T>(
         this IServiceCollectionQuartzConfigurator options,
         Action<ITriggerConfigurator> trigger,
@@ -592,9 +577,7 @@ public static class ServiceCollectionExtensions
     /// Schedule job with trigger to underlying service collection. This API maybe change!
     /// </summary>
     public static IServiceCollectionQuartzConfigurator ScheduleJob<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+    [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
     T>(
         this IServiceCollectionQuartzConfigurator options,
         Action<IServiceProvider, ITriggerConfigurator> trigger,
@@ -659,9 +642,7 @@ public static class ServiceCollectionExtensions
 
     private static IJobDetail ConfigureAndBuildJobDetail(
         IServiceProvider serviceProvider,
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         Type type,
         JobConfigurator builder,
         Action<IServiceProvider, IJobConfigurator>? configure)
@@ -672,9 +653,7 @@ public static class ServiceCollectionExtensions
     }
 
     public static IServiceCollectionQuartzConfigurator AddCalendar<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+    [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
     T>(
         this IServiceCollectionQuartzConfigurator configurator,
         string name,
@@ -686,9 +665,7 @@ public static class ServiceCollectionExtensions
     }
 
     public static IServiceCollectionQuartzConfigurator AddCalendar<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+    [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
     T>(
         this IServiceCollectionQuartzConfigurator configurator,
         string name,
@@ -718,7 +695,6 @@ public static class ServiceCollectionExtensions
         return configurator;
     }
 
-#if NET8_0_OR_GREATER
     /// <summary>
     /// Registers an <see cref="IDbProvider"/> that fetches connections from a <see cref="DbDataSource"/> within the container.
     /// Should be used with `UseDataSourceConnectionProvider` within a ADO.NET persistence store. />
@@ -730,5 +706,4 @@ public static class ServiceCollectionExtensions
         configurator.Services.AddSingleton<IDbProvider, DataSourceDbProvider>();
         return configurator;
     }
-#endif
 }

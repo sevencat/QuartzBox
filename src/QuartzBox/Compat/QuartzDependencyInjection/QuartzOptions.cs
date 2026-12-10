@@ -76,9 +76,7 @@ public class QuartzOptions : Dictionary<string, string?>
     }
 
     public QuartzOptions AddJob<
-#if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
         T>(Action<JobBuilder> configure) where T : IJob
     {
         var builder = JobBuilder.Create<T>();

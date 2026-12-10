@@ -6,7 +6,6 @@ namespace Quartz;
 
 public static class AdoProviderOptionsExtensions
 {
-#if NET8_0_OR_GREATER
     /// <summary>
     /// Use a <see cref="DataSourceDbProvider"/>. Requires <see cref="ServiceCollectionExtensions.AddDataSourceProvider"/> to have been called.
     /// </summary>
@@ -14,5 +13,4 @@ public static class AdoProviderOptionsExtensions
     {
         options.UseConnectionProvider<DataSourceDbProvider>();
     }
-#endif
 }

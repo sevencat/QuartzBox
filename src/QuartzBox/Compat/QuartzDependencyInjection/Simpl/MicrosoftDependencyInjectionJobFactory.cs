@@ -36,11 +36,7 @@ public class MicrosoftDependencyInjectionJobFactory : PropertySettingJobFactory
         ConfigureScope(scope, bundle, scheduler);
         var (job, fromContainer) = CreateJob(bundle, scope.ServiceProvider);
 
-#if NET6_0_OR_GREATER
         return new AsyncScopedJob(scope, job, canDispose: !fromContainer);
-#else
-            return new ScopedJob(scope, job, canDispose: !fromContainer);
-#endif
     }
 
     protected virtual void ConfigureScope(IServiceScope scope, TriggerFiredBundle bundle, IScheduler scheduler)
@@ -92,8 +88,6 @@ public class MicrosoftDependencyInjectionJobFactory : PropertySettingJobFactory
         }
     }
 
-
-#if NET6_0_OR_GREATER
     private sealed class AsyncScopedJob : IJob, IJobWrapper, IAsyncDisposable
     {
         private readonly IServiceScope scope;
@@ -138,5 +132,4 @@ public class MicrosoftDependencyInjectionJobFactory : PropertySettingJobFactory
             return InnerJob.Execute(context);
         }
     }
-#endif
 }

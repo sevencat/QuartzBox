@@ -42,6 +42,10 @@ Quartz 是强名称程序集，只对名称为 `Quartz.Extensions.DependencyInje
   （`WithMisfireHandlingInstructionIgnoreMisfires/FireNow/...`），`SmartPolicy`(0) 视作默认不处理。
 - `UseExecutionLimits` 里 `ExecutionLimits.DefaultGroupKey`（internal 常量，值为空串）改用 `长度 == 0` 判断。
 - `ExceptionHelper.ThrowArgumentException` 改为直接 `throw new ArgumentException`。
+- 移除全部条件编译：原源码为 `net462`/`net472`/`netstandard2.0`/`net6+` 多目标，
+  本项目只面向 `net8.0`。`#if NET8_0_OR_GREATER` / `NET6_0_OR_GREATER` / `NETCOREAPP3_1_OR_GREATER`
+  的分支内容直接展开，`#if !NET8_0_OR_GREATER` 的回退分支（反射探测 `ServiceDescriptor.IsKeyedService`）
+  整段删除，改用 net8 的 `IsKeyedService` 属性。
 - 所有文件加 `#nullable enable` 与 `#pragma warning disable CS8600/CS8601/CS8602/CS8603/CS8604/CS8618/CS8619/CS8625`，
   以在 `TreatWarningsAsErrors` 下保持原始可空性语义。
 - 未包含 `AssemblyInfoExtras.cs`（仅供原仓库测试程序集开放 internal）。
@@ -51,12 +55,14 @@ Quartz 是强名称程序集，只对名称为 `Quartz.Extensions.DependencyInje
 - `QuartzHostedService.StartAsync` 原调用内部 `TimerLimits.EnsureWaitable`，改为等价的负数校验。
 - 未包含 `NamedSchedulerHostedService`（依赖 DI 包的内部类型）。托管启动只覆盖默认调度器；
   `AddQuartz("name", ...)` 注册的命名调度器需要宿主自行启动。
+- 移除 `Lifetime` 别名与 `#if NETCOREAPP3_1_OR_GREATER`，直接使用 `IHostApplicationLifetime`。
 - 未包含 `AssemblyInfoExtras.cs`。
 
 ### QuartzSystemTextJson
 
 - `Converters/TriggerConverter.cs` 去掉内部接口 `Quartz.Spi.INextVersionTrigger` 的
   `ExecutionGroup` / `PreferredNode` / `PreferredNodeAuto` 读写（集群节点分配特性，本项目不使用）。
+- 移除全部条件编译，只保留 `net8.0` 的分支。
 - 所有文件加 `#nullable enable` 与同一组 `#pragma`。
 - 未包含 `AssemblyInfoExtras.cs`。
 

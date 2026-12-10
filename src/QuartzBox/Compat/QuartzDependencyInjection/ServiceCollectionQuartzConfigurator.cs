@@ -102,9 +102,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void UsePersistentStore<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>(Action<SchedulerBuilder.PersistentStoreOptions> configure) where T : class, IJobStore
     {
         // Named schedulers get their own IJobStore from StdSchedulerFactory via properties;
@@ -123,9 +121,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void UseJobFactory<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>(Action<JobFactoryOptions>? configure = null) where T : class, IJobFactory
     {
         schedulerBuilder.UseJobFactory<T>();
@@ -145,9 +141,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void UseTypeLoader<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>() where T : ITypeLoadHelper
     {
         schedulerBuilder.UseTypeLoader<T>();
@@ -160,9 +154,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void UseThreadPool<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>(Action<SchedulerBuilder.ThreadPoolOptions>? configure = null) where T : class, IThreadPool
     {
         schedulerBuilder.UseThreadPool<T>(configure);
@@ -207,9 +199,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void AddSchedulerListener<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>() where T : class, ISchedulerListener
     {
         if (IsNamedScheduler)
@@ -223,9 +213,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void AddSchedulerListener<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>(T implementationInstance) where T : class, ISchedulerListener
     {
         if (IsNamedScheduler)
@@ -239,9 +227,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void AddSchedulerListener<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>(Func<IServiceProvider, T> implementationFactory) where T : class, ISchedulerListener
     {
         if (IsNamedScheduler)
@@ -255,9 +241,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void AddJobListener<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>(params IMatcher<JobKey>[] matchers) where T : class, IJobListener
     {
         services.AddSingleton(new JobListenerConfiguration(typeof(T), matchers, optionsName));
@@ -268,9 +252,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void AddJobListener<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>(T implementationInstance, params IMatcher<JobKey>[] matchers) where T : class, IJobListener
     {
         services.AddSingleton(new JobListenerConfiguration(typeof(T), matchers, optionsName, listenerInstance: implementationInstance));
@@ -281,9 +263,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void AddJobListener<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>(Func<IServiceProvider, T> implementationFactory, params IMatcher<JobKey>[] matchers) where T : class, IJobListener
     {
         services.AddSingleton(new JobListenerConfiguration(typeof(T), matchers, optionsName, listenerFactory: sp => implementationFactory(sp)));
@@ -294,9 +274,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void AddTriggerListener<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>(params IMatcher<TriggerKey>[] matchers) where T : class, ITriggerListener
     {
         services.AddSingleton(new TriggerListenerConfiguration(typeof(T), matchers, optionsName));
@@ -307,9 +285,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void AddTriggerListener<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>(T implementationInstance, params IMatcher<TriggerKey>[] matchers) where T : class, ITriggerListener
     {
         services.AddSingleton(new TriggerListenerConfiguration(typeof(T), matchers, optionsName, listenerInstance: implementationInstance));
@@ -320,9 +296,7 @@ internal sealed class ServiceCollectionQuartzConfigurator : IServiceCollectionQu
     }
 
     public void AddTriggerListener<
-#if NET6_0_OR_GREATER
-            [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
-#endif
+        [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors | System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods)]
         T>(Func<IServiceProvider, T> implementationFactory, params IMatcher<TriggerKey>[] matchers) where T : class, ITriggerListener
     {
         services.AddSingleton(new TriggerListenerConfiguration(typeof(T), matchers, optionsName, listenerFactory: sp => implementationFactory(sp)));

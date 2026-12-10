@@ -24,9 +24,7 @@ internal sealed class DeferredSingletonRegistry
 
     public void Register(
         Type serviceType,
-#if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors)]
-#endif
         Type implementationType)
     {
         lock (syncRoot)
@@ -120,10 +118,8 @@ internal sealed class DeferredSingletonRegistry
 
     private sealed class RegistryAwareServiceProvider :
         IServiceProvider
-#if NET8_0_OR_GREATER
         , IServiceProviderIsService
         , IKeyedServiceProvider
-#endif
     {
         private readonly DeferredSingletonRegistry registry;
         private readonly IServiceProvider inner;
@@ -139,7 +135,6 @@ internal sealed class DeferredSingletonRegistry
             return inner.GetService(serviceType) ?? registry.Resolve(serviceType, inner);
         }
 
-#if NET8_0_OR_GREATER
         // ActivatorUtilities consults IServiceProviderIsService for best-constructor selection;
         // surface both the container's knowledge and the registry's registrations so that
         // wrapping does not degrade constructor selection.
@@ -169,16 +164,13 @@ internal sealed class DeferredSingletonRegistry
             }
             throw new InvalidOperationException("The underlying service provider does not support keyed services.");
         }
-#endif
     }
 
     private sealed class Registration
     {
         public Registration(
             Type serviceType,
-#if NET6_0_OR_GREATER
             [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors)]
-#endif
             Type implementationType)
         {
             ServiceType = serviceType;
@@ -187,9 +179,7 @@ internal sealed class DeferredSingletonRegistry
 
         public Type ServiceType { get; }
 
-#if NET6_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicConstructors)]
-#endif
         public Type ImplementationType { get; }
     }
 }

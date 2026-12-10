@@ -17,13 +17,6 @@ namespace Quartz;
 /// </summary>
 internal sealed class DeferredServiceCollection : IServiceCollection
 {
-#if !NET8_0_OR_GREATER
-    // The netstandard2.0 build can run against Microsoft.Extensions.DependencyInjection 8+ where
-    // ServiceDescriptor supports keyed services; probe the marker property via reflection since
-    // it is not available at compile time.
-    private static readonly System.Reflection.PropertyInfo? isKeyedServiceProperty = typeof(ServiceDescriptor).GetProperty("IsKeyedService");
-#endif
-
     private readonly IServiceCollection inner;
     private readonly IServiceProvider serviceProvider;
     private readonly QuartzOptions options;
@@ -59,17 +52,10 @@ internal sealed class DeferredServiceCollection : IServiceCollection
     {
         // Keyed descriptors throw from ImplementationType/ImplementationInstance/ImplementationFactory
         // and cannot match any of the shapes below; let them fall through to the discard path.
-#if NET8_0_OR_GREATER
         if (descriptor.IsKeyedService)
         {
             return false;
         }
-#else
-        if (isKeyedServiceProperty?.GetValue(descriptor) is true)
-        {
-            return false;
-        }
-#endif
 
         // Intercept IConfigureOptions<QuartzOptions> factory registrations.
         // These come from AddJob/AddTrigger/ScheduleJob/AddCalendar extension methods

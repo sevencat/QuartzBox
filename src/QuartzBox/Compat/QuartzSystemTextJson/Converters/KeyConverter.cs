@@ -16,7 +16,6 @@ internal sealed class JobKeyConverter : KeyConverter<JobKey>
     }
 }
 
-
 internal sealed class TriggerKeyConverter : KeyConverter<TriggerKey>
 {
     protected override TriggerKey Create(string name, string group)
