@@ -7,8 +7,21 @@
       <span v-if="updatedAt" class="text-caption qb-muted">
         {{ zhCN.app.lastUpdated }} {{ formatDateTime(updatedAt) }}
       </span>
+      <q-btn
+        v-if="canCreate"
+        unelevated
+        dense
+        no-caps
+        color="primary"
+        :icon="mdiPlus"
+        :label="zhCN.createJob.title"
+        :disable="readOnly"
+        @click="createOpen = true"
+      />
       <q-btn flat dense no-caps :icon="mdiRefresh" :label="zhCN.app.refresh" :loading="loading" @click="reload" />
     </div>
+
+    <CreateJobDialog v-model="createOpen" :types="jobTypes" @created="onCreated" />
 
     <q-card flat bordered class="q-mb-md" :class="{ 'qb-row-selected': selected.length > 0 }">
       <q-card-section class="q-py-sm">
@@ -194,6 +207,21 @@
         </q-list>
         <div v-else class="text-caption qb-muted q-mb-md">{{ zhCN.jobs.noDataMap }}</div>
 
+        <!-- 该任务 24 小时的执行统计；存储不支持时整块不显示。 -->
+        <template v-if="jobStats">
+          <div class="text-caption qb-muted q-mb-xs">{{ zhCN.stats.title }}（{{ zhCN.stats.range24h }}）</div>
+          <div class="row q-col-gutter-sm q-mb-md">
+            <div v-for="card in statsCards" :key="card.label" class="col-6">
+              <q-card flat bordered>
+                <q-card-section class="q-py-sm">
+                  <div class="text-caption qb-muted">{{ card.label }}</div>
+                  <div class="text-subtitle2 qb-mono">{{ card.value }}</div>
+                </q-card-section>
+              </q-card>
+            </div>
+          </div>
+        </template>
+
         <div class="text-caption qb-muted q-mb-xs">{{ zhCN.jobs.triggers }}</div>
         <q-list v-if="detail.triggers.length > 0" dense bordered class="qb-rounded">
           <q-item v-for="trigger in detail.triggers" :key="`${trigger.group}.${trigger.name}`">
@@ -231,14 +259,16 @@ import {
   mdiChevronRight,
   mdiClose,
   mdiMagnify,
+  mdiPlus,
   mdiRefresh,
 } from '@mdi/js'
 
-import { api } from '@/api/client'
+import { api, query } from '@/api/client'
 import { createListState, loadJobs, matchOptions } from '@/api/lists'
 import type { ListState } from '@/api/lists'
-import type { JobDetail, JobSummary } from '@/api/types'
-import { formatDateTime } from '@/composables/useFormat'
+import type { JobDetail, JobSummary, JobTypeDescriptor, Statistics } from '@/api/types'
+import CreateJobDialog from '@/components/CreateJobDialog.vue'
+import { formatDateTime, formatMilliseconds } from '@/composables/useFormat'
 import { zhCN } from '@/i18n/zh-CN'
 import { levelClass, levelIcon, triggerStateMeta } from '@/theme/status'
 
@@ -263,6 +293,33 @@ const acting = ref(false)
 
 const detailOpen = ref(false)
 const detail = ref<JobDetail | null>(null)
+
+const jobTypes = ref<JobTypeDescriptor[]>([])
+const createOpen = ref(false)
+const readOnly = ref(false)
+
+const canCreate = computed(() => jobTypes.value.length > 0)
+
+const jobStats = ref<Statistics | null>(null)
+
+const statsCards = computed(() => {
+  const stats = jobStats.value
+
+  if (!stats) {
+    return []
+  }
+
+  const rate = stats.successRate === null || stats.successRate === undefined
+    ? '—'
+    : `${(stats.successRate * 100).toFixed(1)}%`
+
+  return [
+    { label: zhCN.stats.total, value: String(stats.total) },
+    { label: zhCN.stats.successRate, value: rate },
+    { label: zhCN.stats.average, value: formatMilliseconds(stats.averageDurationMs) },
+    { label: zhCN.stats.consecutive, value: String(stats.consecutiveFailures) },
+  ]
+})
 
 const groupOptions = computed(() => groups.value)
 
@@ -355,6 +412,7 @@ function onRequest(request: { pagination: { page: number } }): void {
 async function openDetail(row: JobRow): Promise<void> {
   detailOpen.value = true
   detail.value = null
+  jobStats.value = null
 
   try {
     detail.value = await api.get<JobDetail>(
@@ -366,6 +424,17 @@ async function openDetail(row: JobRow): Promise<void> {
       message: exception instanceof Error ? exception.message : String(exception),
     })
     detailOpen.value = false
+    return
+  }
+
+  // 统计是附加信息：拿不到就不显示，不影响详情本身。
+  try {
+    const stats = await api.get<Statistics>(
+      'stats' + query({ range: '24h', name: row.name, group: row.group }),
+    )
+    jobStats.value = stats.supported ? stats : null
+  } catch {
+    jobStats.value = null
   }
 }
 
@@ -415,7 +484,26 @@ async function runBulk(
   }
 }
 
+async function loadJobTypes(): Promise<void> {
+  try {
+    const result = await api.get<{ items: JobTypeDescriptor[]; enabled: boolean }>('job-types')
+    jobTypes.value = result.enabled ? result.items : []
+  } catch {
+    // 目录拿不到时不显示「新建任务」，不影响列表本身。
+    jobTypes.value = []
+  }
+}
+
+function onCreated(): void {
+  void loadGroups()
+  void reload()
+}
+
 onMounted(async () => {
+  const meta = await api.get<{ readOnly: boolean }>('meta').catch(() => null)
+  readOnly.value = meta?.readOnly ?? false
+
+  await loadJobTypes()
   await loadGroups()
   await reload()
 })

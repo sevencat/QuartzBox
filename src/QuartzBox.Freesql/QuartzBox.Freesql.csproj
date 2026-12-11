@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>QuartzBox</RootNamespace>
+    <!-- 工程名/程序集名保持 QuartzBox.Freesql，只有 NuGet 包加 Sevencat 前缀 -->
+    <PackageId>Sevencat.QuartzBox.Freesql</PackageId>
+    <IsPackable>true</IsPackable>
+    <Description>QuartzBox with a FreeSql-backed job execution history: CodeFirst auto-creates the table, any FreeSql provider works, and the embedded Quasar dashboard comes with it. Provides the same API surface as Sevencat.QuartzBox, so the two packages must NOT be referenced together.</Description>
+    <PackageTags>quartz;scheduler;jobs;dashboard;freesql;orm;codefirst;aspnetcore;cron</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Quartz" />
+    <!-- FreeSql 核心包：IFreeSql / CodeFirst / Select / InsertOrUpdate 都在这里。
+         具体 provider（Sqlite / SqlServer / PostgreSQL …）由使用方自行添加并传入 IFreeSql。 -->
+    <PackageReference Include="FreeSql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="QuartzBox.Tests" />
+    <InternalsVisibleTo Include="QuartzBox.Freesql.Tests" />
+  </ItemGroup>
+
+  <!--
+    复用主包的实现，但不是引用它：
+    把 src/QuartzBox 下的全部源码按源码方式编译进本程序集（含 Compat/ 下内置的
+    Quartz DI / Hosting / System.Text.Json 序列化）。
+
+    这样做的直接后果就是「两个包互斥」：同一套 QuartzBox.* 类型同时来自两个程序集时，
+    编译器会报 CS0433（类型存在于两个程序集中），无法同时引用。
+  -->
+  <ItemGroup>
+    <Compile Include="..\QuartzBox\**\*.cs"
+             Exclude="..\QuartzBox\obj\**\*.cs;..\QuartzBox\bin\**\*.cs"
+             LinkBase="Shared" />
+  </ItemGroup>
+
+  <!-- 内嵌管理页面同样共享：装了本包就等于有了完整 Dashboard。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\QuartzBox\WebUI\index.html.gz"
+                      Condition="Exists('..\QuartzBox\WebUI\index.html.gz')"
+                      LogicalName="QuartzBox.WebUI.index.html.gz" />
+  </ItemGroup>
+
+  <!-- 与主包一致的前端产物守卫 -->
+  <Target Name="QuartzBoxFreeSqlCheckWebUi" BeforeTargets="BeforeBuild"
+          Condition="!Exists('$(MSBuildProjectDirectory)\..\QuartzBox\WebUI\index.html.gz')">
+    <Warning Condition="'$(Configuration)' == 'Release'"
+             Text="缺少共享的内嵌页面资源 src\QuartzBox\WebUI\index.html.gz：Dashboard 页面会返回 404。请在 web/ 目录执行 npm install &amp;&amp; npm run build。" />
+    <Message Condition="'$(Configuration)' != 'Release'" Importance="high"
+             Text="提示：src\QuartzBox\WebUI\index.html.gz 尚不存在，Dashboard 页面会返回 404（执行 web/ 下的 npm run build 生成）。" />
+  </Target>
+
+</Project>

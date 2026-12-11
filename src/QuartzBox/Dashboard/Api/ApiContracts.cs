@@ -68,8 +68,21 @@ internal static class ApiContracts
     /// <summary>日历列表项。</summary>
     internal sealed record CalendarSummary(string Name, string CalendarType, string? Description, int UsedByTriggerCount);
 
-    /// <summary>日历详情。</summary>
-    internal sealed record CalendarDetailDto(string Name, string CalendarType, string? Description, IReadOnlyList<string> UsedByTriggers);
+    /// <summary>
+    /// 日历详情。除基本字段外还带可编辑内容（<see cref="Dates"/> / <see cref="Weekdays"/> /
+    /// <see cref="Days"/> / <see cref="Cron"/>），前端据此渲染编辑表单。
+    /// </summary>
+    internal sealed record CalendarDetailDto(
+        string Name,
+        string CalendarType,
+        string Kind,
+        string? Description,
+        string? TimeZone,
+        IReadOnlyList<string> Dates,
+        IReadOnlyList<string> Weekdays,
+        IReadOnlyList<int> Days,
+        string? Cron,
+        IReadOnlyList<string> UsedByTriggers);
 
     /// <summary>运行中的 firing。</summary>
     internal sealed record RunningFiring(

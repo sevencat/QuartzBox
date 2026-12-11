@@ -20,6 +20,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\QuartzBox\QuartzBox.csproj" />
+    <!-- 外部存储的参考实现：用它验证 IJobExecutionStore 契约在真实数据库上也成立 -->
+    <ProjectReference Include="..\..\samples\QuartzBox.Sample.SqliteStore\QuartzBox.Sample.SqliteStore.csproj" />
   </ItemGroup>
 
   <!--

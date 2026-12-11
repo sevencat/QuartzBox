@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
 using Quartz;
+using Quartz.Impl.Calendar;
 using Quartz.Impl.Matchers;
 
 /// <summary>日历（Calendar）的只读端点。</summary>
@@ -71,13 +72,76 @@ internal static class QuartzBoxCalendarEndpoints
             ? triggers.Select(static key => $"{key.Group}.{key.Name}").ToArray()
             : [];
 
+        var (kind, dates, weekdays, days, cron) = Describe(calendar);
+
         return Results.Json(
             new ApiContracts.CalendarDetailDto(
                 name,
                 TriggerProjection.ToFriendlyTypeName(calendar.GetType().Name),
+                kind,
                 calendar.Description,
+                (calendar as BaseCalendar)?.TimeZone.Id,
+                dates,
+                weekdays,
+                days,
+                cron,
                 usedBy),
             QuartzBoxApiConventions.JsonOptions);
+    }
+
+    /// <summary>把日历反解成可编辑字段，前端据此渲染表单。</summary>
+    private static (string Kind, IReadOnlyList<string> Dates, IReadOnlyList<string> Weekdays, IReadOnlyList<int> Days, string? Cron)
+        Describe(ICalendar calendar)
+    {
+        switch (calendar)
+        {
+            case HolidayCalendar holiday:
+                return (
+                    QuartzBoxCalendarMutationEndpoints.Kinds.Holiday,
+                    [.. holiday.ExcludedDates.Order().Select(static date => date.ToString("yyyy-MM-dd"))],
+                    [],
+                    [],
+                    null);
+
+            case AnnualCalendar annual:
+                return (
+                    QuartzBoxCalendarMutationEndpoints.Kinds.Annual,
+                    // 只比较月日，统一用 2000 年表示。
+                    [.. annual.DaysExcluded.Order().Select(static date => date.ToString("MM-dd"))],
+                    [],
+                    [],
+                    null);
+
+            case WeeklyCalendar weekly:
+                return (
+                    QuartzBoxCalendarMutationEndpoints.Kinds.Weekly,
+                    [],
+                    [.. Enumerable.Range(0, 7)
+                        .Where(index => weekly.DaysExcluded[index])
+                        .Select(static index => ((DayOfWeek) index).ToString())],
+                    [],
+                    null);
+
+            case MonthlyCalendar monthly:
+                return (
+                    QuartzBoxCalendarMutationEndpoints.Kinds.Monthly,
+                    [],
+                    [],
+                    // DaysExcluded[0] 对应 1 号。
+                    [.. Enumerable.Range(1, 31).Where(day => monthly.DaysExcluded[day - 1])],
+                    null);
+
+            case CronCalendar cron:
+                return (
+                    QuartzBoxCalendarMutationEndpoints.Kinds.Cron,
+                    [],
+                    [],
+                    [],
+                    cron.CronExpression.CronExpressionString);
+
+            default:
+                return (calendar.GetType().Name, [], [], [], null);
+        }
     }
 
     private static async Task<Dictionary<string, List<TriggerKey>>> BuildUsageIndexAsync(

@@ -41,6 +41,7 @@ public static class QuartzBoxEndpointRouteBuilderExtensions
         QuartzBoxJobEndpoints.Map(api);
         QuartzBoxTriggerEndpoints.Map(api);
         QuartzBoxCalendarEndpoints.Map(api);
+        QuartzBoxCalendarMutationEndpoints.Map(api);
         QuartzBoxExecutionEndpoints.Map(api);
         QuartzBoxUtilityEndpoints.Map(api);
         QuartzBoxJobMutationEndpoints.Map(api);
@@ -50,6 +51,7 @@ public static class QuartzBoxEndpointRouteBuilderExtensions
         QuartzBoxAgendaEndpoints.Map(api);
         QuartzBoxJobTypeEndpoints.Map(api);
         QuartzBoxJobCreateEndpoints.Map(api);
+        QuartzBoxStatsEndpoints.Map(api);
 
         return endpoints;
     }

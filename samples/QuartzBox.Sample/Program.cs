@@ -19,6 +19,9 @@ builder.Services.AddQuartzHostedService(options => options.WaitForJobsToComplete
 builder.Services.AddQuartzBox(options =>
 {
     options.Title = "QuartzBox Sample";
+
+    // 登记可以创建的任务类型；扫描只针对显式给定的程序集。
+    options.JobCatalog.ScanAssemblyContaining<DemoJob>();
 });
 
 var app = builder.Build();

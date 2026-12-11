@@ -9,6 +9,14 @@
     <!-- Quartz 3.x 线：3.22.4 起连续触发失败会进入 Error 状态，Dashboard 需要该语义。
          DI / Hosting / System.Text.Json 序列化全部内置为仓库源码，不再引用 Quartz 的附加包。 -->
     <PackageVersion Include="Quartz" Version="3.22.9" />
+    <!-- Sevencat.QuartzBox.Freesql 用：核心 ORM（provider 由使用方自选） -->
+    <PackageVersion Include="FreeSql" Version="3.5.312" />
+    <PackageVersion Include="FreeSql.Provider.Sqlite" Version="3.5.312" />
+  </ItemGroup>
+
+  <ItemGroup Label="Samples">
+    <!-- 外部执行历史存储的参考实现用它落地到真实数据库 -->
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="8.0.11" />
   </ItemGroup>
 
   <ItemGroup Label="Test">

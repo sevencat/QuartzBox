@@ -51,8 +51,13 @@ public sealed record JobExecutionQuery
     /// <summary>按下发时间倒序（默认）还是正序。</summary>
     public bool OldestFirst { get; init; }
 
-    /// <summary>把页码与每页条数修正到合法区间。</summary>
-    internal (int Page, int PageSize) Normalize() =>
+    /// <summary>
+    /// 把页码与每页条数修正到合法区间。
+    /// </summary>
+    /// <remarks>
+    /// 对外公开：外部存储实现要在分页前调用它，才能保证与内存实现一致的上限与边界行为。
+    /// </remarks>
+    public (int Page, int PageSize) Normalize() =>
         (Math.Max(1, Page), Math.Clamp(PageSize, 1, MaxPageSize));
 
     /// <summary>判断一条记录是否满足筛选条件。</summary>

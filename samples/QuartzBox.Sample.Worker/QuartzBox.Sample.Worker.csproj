@@ -7,6 +7,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\QuartzBox\QuartzBox.csproj" />
+    <!-- 示例：把执行历史落到 SQLite，证明存储可以外部替换 -->
+    <ProjectReference Include="..\QuartzBox.Sample.SqliteStore\QuartzBox.Sample.SqliteStore.csproj" />
   </ItemGroup>
 
 </Project>

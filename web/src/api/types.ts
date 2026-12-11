@@ -125,3 +125,78 @@ export interface ProblemDetails {
   detail?: string
   status?: number
 }
+
+/* ---------- 任务目录（可创建的类型） ---------- */
+
+export type ParameterType = 'string' | 'int' | 'long' | 'double' | 'bool' | 'datetime'
+
+export interface JobParameterDescriptor {
+  key: string
+  /** 后端枚举的原始值（String/Int/…）。 */
+  type: string
+  /** 小写类型名，便于直接判断输入控件。 */
+  typeName: ParameterType
+  required: boolean
+  secret: boolean
+  description?: string | null
+  defaultValue?: string | null
+}
+
+export interface JobTypeDescriptor {
+  /** 类型全名，创建任务时回传。 */
+  jobType: string
+  name: string
+  group: string
+  description?: string | null
+  parameters: JobParameterDescriptor[]
+}
+
+/* ---------- 调度描述（创建/重排触发器） ---------- */
+
+export interface ScheduleSpec {
+  kind: 'cron' | 'simple' | 'interval' | 'daily' | 'once'
+  cron?: string
+  timeZone?: string
+  intervalSeconds?: number
+  repeatCount?: number
+  interval?: number
+  unit?: string
+  startHour?: number
+  startMinute?: number
+  endHour?: number
+  endMinute?: number
+  daysOfWeek?: string[]
+  runAtUtc?: string
+}
+
+/* ---------- 统计 ---------- */
+
+export interface Statistics {
+  supported: boolean
+  total: number
+  succeeded: number
+  failed: number
+  successRate?: number | null
+  averageDurationMs?: number | null
+  p95DurationMs?: number | null
+  lastSucceededAtUtc?: string | null
+  lastFailedAtUtc?: string | null
+  consecutiveFailures: number
+}
+
+/* ---------- 日历 ---------- */
+
+export type CalendarKind = 'holiday' | 'annual' | 'weekly' | 'monthly' | 'cron'
+
+export interface CalendarDetail {
+  name: string
+  calendarType: string
+  kind: CalendarKind
+  description?: string | null
+  timeZone?: string | null
+  dates: string[]
+  weekdays: string[]
+  days: number[]
+  cron?: string | null
+  usedByTriggers: string[]
+}
