@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>QuartzBox.Sample.Business</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!--
+      这个工程刻意**不引用** Quartz、QuartzBox 或任何日志框架：
+      IImportLog 只接收字符串，业务代码对「谁在调度」「日志写到哪」一无所知。
+      这就是「业务程序集不依赖 QuartzBox」的样子。
+    -->
+  </PropertyGroup>
+
+</Project>

@@ -5,8 +5,9 @@
     <!-- 工程名/程序集名保持 QuartzBox.Freesql，只有 NuGet 包加 Sevencat 前缀 -->
     <PackageId>Sevencat.QuartzBox.Freesql</PackageId>
     <IsPackable>true</IsPackable>
-    <Description>QuartzBox with a FreeSql-backed job execution history: CodeFirst auto-creates the table, any FreeSql provider works, and the embedded Quasar dashboard comes with it. Provides the same API surface as Sevencat.QuartzBox, so the two packages must NOT be referenced together.</Description>
-    <PackageTags>quartz;scheduler;jobs;dashboard;freesql;orm;codefirst;aspnetcore;cron</PackageTags>
+    <Description>QuartzBox with a FreeSql-backed job execution history: CodeFirst creates the table automatically, any FreeSql provider works, and the full embedded Quasar dashboard (jobs, triggers, calendars, history, per-firing logs, progress) comes with it. Optionally creates Quartz's own QRTZ_* tables through CodeFirst. Provides the same API surface as Sevencat.QuartzBox, so the two packages must NOT be referenced together.</Description>
+    <PackageTags>quartz;scheduler;jobs;dashboard;freesql;orm;codefirst;aspnetcore;cron;admin-ui</PackageTags>
+    <PackageReleaseNotes>0.1.0 preview: FreeSql execution history with CodeFirst schema, optional QRTZ_* table bootstrap, embedded dashboard.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,6 +24,12 @@
   <ItemGroup>
     <InternalsVisibleTo Include="QuartzBox.Tests" />
     <InternalsVisibleTo Include="QuartzBox.Freesql.Tests" />
+  </ItemGroup>
+
+  <!-- 包元数据资源（图标与 README）与主包共用仓库根目录的那一份。 -->
+  <ItemGroup>
+    <None Include="..\..\assets\icon.png" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 
   <!--

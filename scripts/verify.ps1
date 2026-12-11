@@ -67,9 +67,70 @@ try {
     }
 
     # 4. 打包（可选，用 -Pack 触发）
+    #    逐个工程打包而不是 pack sln：sln 里非打包工程会刷一堆「已禁用打包」的警告噪音。
     if ($Pack) {
-        Invoke-Step 'dotnet pack' {
-            dotnet pack 'src/QuartzBox/QuartzBox.csproj' -c Release -o 'artifacts/packages' --nologo -v q
+        foreach ($project in @('src/QuartzBox/QuartzBox.csproj', 'src/QuartzBox.Freesql/QuartzBox.Freesql.csproj')) {
+            $name = Split-Path -Leaf (Split-Path -Parent $project)
+
+            Invoke-Step "dotnet pack ($name)" {
+                dotnet pack $project -c Release -o 'artifacts/packages' --nologo -v q
+            }
+        }
+
+        # 包内容守卫：图标与 README 必须真的进包（否则 nuget.org 的包页面是空白的），
+        # 页面资源是编译进程序集的嵌入资源，所以检查 DLL 里有没有那个逻辑名。
+        $packages = Get-ChildItem 'artifacts/packages' -Filter '*.nupkg' -ErrorAction SilentlyContinue
+
+        if (-not $packages -or $packages.Count -eq 0) {
+            Write-Host ""
+            Write-Host "==> package contents" -ForegroundColor Cyan
+            Write-Host "    FAILED: artifacts/packages 下没有生成 nupkg" -ForegroundColor Red
+            $failed += 'package contents'
+        }
+        else {
+            Invoke-Step 'package contents' {
+                $missing = @()
+
+                foreach ($package in $packages) {
+                    # tar 在 Win10+ 与 CI 上都可用，不需要额外的 zip 工具
+                    $entries = & tar -tf $package.FullName 2>$null
+
+                    foreach ($required in @('icon.png', 'README.md')) {
+                        if (-not ($entries -match [regex]::Escape($required))) {
+                            $missing += "$($package.Name): $required"
+                        }
+                    }
+
+                    Write-Host "    $($package.Name) ($([Math]::Round($package.Length / 1KB)) KB)"
+                }
+
+                # 嵌入资源：逻辑名以 UTF-8 存在程序集的 #Strings 堆里，直接按字节找。
+                # Latin1 是一字节对一字符的映射，用它把字节转成字符串再做 IndexOf 就是精确的字节搜索，
+                # 比在 PowerShell 里手写字节循环快得多（DLL 有 1MB 级）。
+                $assemblies = @(
+                    'src/QuartzBox/bin/Release/net8.0/QuartzBox.dll',
+                    'src/QuartzBox.Freesql/bin/Release/net8.0/QuartzBox.Freesql.dll'
+                )
+
+                foreach ($assembly in $assemblies) {
+                    if (-not (Test-Path $assembly)) {
+                        $missing += "$assembly (未构建)"
+                        continue
+                    }
+
+                    $text = [System.Text.Encoding]::Latin1.GetString(
+                        [System.IO.File]::ReadAllBytes((Resolve-Path $assembly)))
+
+                    if (-not $text.Contains('QuartzBox.WebUI.index.html.gz', [System.StringComparison]::Ordinal)) {
+                        $missing += "$assembly 未嵌入 index.html.gz"
+                    }
+                }
+
+                if ($missing.Count -gt 0) {
+                    Write-Host "    缺少：$($missing -join '; ')" -ForegroundColor Red
+                    exit 1
+                }
+            }
         }
     }
 }

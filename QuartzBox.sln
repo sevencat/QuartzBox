@@ -23,6 +23,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuartzBox.Freesql", "src\Qu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuartzBox.Freesql.Tests", "tests\QuartzBox.Freesql.Tests\QuartzBox.Freesql.Tests.csproj", "{85135FA7-CE43-478C-B77C-0E555059C3B6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuartzBox.Sample.Business", "samples\QuartzBox.Sample.Business\QuartzBox.Sample.Business.csproj", "{8AB5DD8B-E421-4788-B3DC-D612CBD2374A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -60,6 +62,10 @@ Global
 		{85135FA7-CE43-478C-B77C-0E555059C3B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{85135FA7-CE43-478C-B77C-0E555059C3B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{85135FA7-CE43-478C-B77C-0E555059C3B6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8AB5DD8B-E421-4788-B3DC-D612CBD2374A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8AB5DD8B-E421-4788-B3DC-D612CBD2374A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8AB5DD8B-E421-4788-B3DC-D612CBD2374A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8AB5DD8B-E421-4788-B3DC-D612CBD2374A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{E08E2690-3D83-493E-8D46-43A3EAA1B4D1} = {6ED73F09-7067-4025-B009-18E735BC1BA0}
@@ -69,5 +75,6 @@ Global
 		{C7DCBE9E-575A-48DB-AEBD-D6F1969A9D52} = {2E5C610A-53AB-43FB-8DA4-897E8808D401}
 		{E33E6588-B5D5-4ACC-AC1F-CFA26733E6DF} = {6ED73F09-7067-4025-B009-18E735BC1BA0}
 		{85135FA7-CE43-478C-B77C-0E555059C3B6} = {843E9B44-410E-4ED9-B366-BA5184E5168D}
+		{8AB5DD8B-E421-4788-B3DC-D612CBD2374A} = {2E5C610A-53AB-43FB-8DA4-897E8808D401}
 	EndGlobalSection
 EndGlobal

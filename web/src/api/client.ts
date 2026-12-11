@@ -79,6 +79,16 @@ export function query(params: Record<string, string | number | boolean | undefin
   return text.length === 0 ? '' : `?${text}`
 }
 
+/**
+ * 实时流（SSE）的绝对 URL。
+ *
+ * `EventSource` 不接受相对路径，必须给完整地址；这里复用 `apiBase` 的解析方式，
+ * 因此部署到任意子路径都不用改。
+ */
+export function streamUrl(path: string): string {
+  return apiBase + path.replace(/^\//, '')
+}
+
 export const api = {
   get: <T>(path: string, signal?: AbortSignal) => request<T>('GET', path, undefined, signal),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),

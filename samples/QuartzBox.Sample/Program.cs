@@ -1,13 +1,19 @@
 using Quartz;
 using QuartzBox;
 using QuartzBox.Sample;
+using QuartzBox.Sample.Business;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // 宿主自己的 Quartz 配置保持不变：QuartzBox 只做补充。
 builder.Services.AddQuartz(q =>
 {
-    q.AddJob<DemoJob>(job => job.WithIdentity("demo", "sample"));
+    // 默认 4 步，配合 DemoJob 里的停顿，能在「运行中」页面看清进度条。
+    q.AddJob<DemoJob>(job => job
+        .WithIdentity("demo", "sample")
+        .UsingJobData("message", "DemoJob fired")
+        .UsingJobData("repeat", 4));
+
     q.AddTrigger(trigger => trigger
         .ForJob("demo", "sample")
         .WithIdentity("demo-every-10s", "sample")
@@ -15,6 +21,13 @@ builder.Services.AddQuartz(q =>
 });
 
 builder.Services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
+
+// 业务层：ImportHandler 只看得到自己的 IImportLog，不引用 Quartz / QuartzBox。
+builder.Services.AddSingleton<ImportHandler>();
+
+// 宿主侧唯一的胶水：把业务接口接到 QuartzBox 的日志上。
+// 因为 IJobLogger 的无 context 重载按当前 firing 自动归属，这个适配器可以是单例。
+builder.Services.AddSingleton<IImportLog, JobLogImportLogAdapter>();
 
 builder.Services.AddQuartzBox(options =>
 {

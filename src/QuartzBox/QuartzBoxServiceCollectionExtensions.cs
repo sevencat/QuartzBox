@@ -1,7 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
 using Quartz;
+using Quartz.Simpl;
+using Quartz.Spi;
 using QuartzBox.Hosting;
 
 namespace QuartzBox;
@@ -95,6 +99,68 @@ public static class QuartzBoxServiceCollectionExtensions
                 provider.GetRequiredService<ILogger<JobExecutionRetentionService>>()));
         }
 
+        // 任务日志：IJobLogger 与 ILogger 旁路。日志挂在执行记录上展示，
+        // 所以关掉执行历史时一起关掉，避免出现「有日志但没有执行记录可查」。
+        var logsEnabled = historyEnabled && options.EnableJobLogs;
+
+        if (logsEnabled)
+        {
+            services.TryAddSingleton<IJobLogStore>(static provider =>
+            {
+                var configured = provider.GetRequiredService<QuartzBoxOptions>();
+                return new InMemoryJobLogStore(
+                    configured.LogCapacityPerFiring,
+                    configured.LogFiringCapacity,
+                    configured.LogRetention);
+            });
+
+            services.TryAddSingleton<JobLogWriter>();
+
+            // 实时日志的扇出中心：任务线程写入，SSE 端点订阅。
+            // 宿主可以自己注册 IJobLogSink 覆盖（例如转发到自己的消息总线），
+            // 覆盖后 /stream 端点会退化为「没有实时源」。
+            services.TryAddSingleton<JobLogStreamHub>();
+            services.TryAddSingleton<IJobLogSink>(static provider =>
+                provider.GetRequiredService<JobLogStreamHub>());
+
+            services.TryAddSingleton(static provider => new JobLogRecorder(
+                provider.GetRequiredService<JobLogWriter>(),
+                // IJobLogSink 是可选的：没注册时实时推送静默跳过。
+                provider.GetService<IJobLogSink>()));
+            services.TryAddSingleton<IJobLogger, JobLogger>();
+
+            // 旁路 provider：注册成 ILoggerProvider 就会被默认的 LoggerFactory 收进管道。
+            // TryAddEnumerable 保证重复调用 AddQuartzBox 不会挂两个。
+            services.TryAddEnumerable(ServiceDescriptor.Singleton<ILoggerProvider, JobLoggingProvider>());
+
+            // 与执行历史同理：写队列与清理必须在 QuartzHostedService 之前注册，
+            // 才能保证关停时 Quartz 先停、队列后停。
+            services.AddHostedService(static provider => new JobLogFlushService(
+                provider.GetRequiredService<JobLogWriter>(),
+                provider.GetRequiredService<IJobLogStore>(),
+                provider.GetRequiredService<QuartzBoxOptions>(),
+                provider.GetRequiredService<ILogger<JobLogFlushService>>()));
+
+            services.AddHostedService(static provider => new JobLogRetentionService(
+                provider.GetRequiredService<IJobLogStore>(),
+                provider.GetRequiredService<QuartzBoxOptions>(),
+                provider.GetRequiredService<ILogger<JobLogRetentionService>>()));
+        }
+
+        // 任务进度：独立于日志与执行历史。进度只存在于运行期间，不落库，
+        // 「运行中」页面本来就直接读 Quartz 的当前执行，没有历史也能展示。
+        var progressEnabled = options.EnableJobProgress;
+
+        if (progressEnabled)
+        {
+            services.TryAddSingleton<IJobProgressStore>(static provider =>
+                new InMemoryJobProgressStore(provider.GetRequiredService<QuartzBoxOptions>().ProgressCapacity));
+
+            services.TryAddSingleton<IJobProgress, JobProgressReporter>();
+        }
+
+        var instrumented = logsEnabled || progressEnabled;
+
         // 第二次调用 AddQuartz 只是追加配置，Quartz 的核心服务用 TryAdd 保护，不会重复注册。
         services.AddQuartz(quartz =>
         {
@@ -113,6 +179,24 @@ public static class QuartzBoxServiceCollectionExtensions
                     static provider => provider.GetRequiredService<QuartzBoxExecutionListener>());
             }
         });
+
+        if (instrumented)
+        {
+            // 作业工厂包一层，在 Execute 前后维护 firing 归属（AsyncLocal 只能向下传递，
+            // 在监听器里设置传不进任务体，见 JobLoggingJobFactory 的说明）；
+            // 执行结束时顺带清掉该 firing 的进度快照。
+            // 只在宿主没换过自定义工厂时替换：换了的话我们不硬抢，旁路日志退化为无归属。
+            var existing = services.LastOrDefault(static descriptor => descriptor.ServiceType == typeof(IJobFactory));
+
+            if (existing is null || existing.ImplementationType == typeof(MicrosoftDependencyInjectionJobFactory))
+            {
+                services.Replace(ServiceDescriptor.Singleton<IJobFactory>(static provider =>
+                    new JobLoggingJobFactory(
+                        provider,
+                        provider.GetRequiredService<IOptions<QuartzOptions>>(),
+                        provider.GetService<IJobProgressStore>())));
+            }
+        }
 
         // XMLSchedulingDataProcessor 的构造函数会立刻从 Quartz 的静态 LogProvider 取 logger。
         // 若此时静态 provider 还指向上一个（可能已释放的）ILoggerFactory，就会抛 ObjectDisposedException。

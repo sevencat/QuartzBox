@@ -5,8 +5,9 @@
     <!-- 工程名与程序集名保持 QuartzBox，只有 NuGet 包加 Sevencat 前缀 -->
     <PackageId>Sevencat.QuartzBox</PackageId>
     <IsPackable>true</IsPackable>
-    <Description>Quartz.NET 3 hosting integration, System.Text.Json job store support and an embedded Quasar dashboard, with a pluggable job execution history.</Description>
-    <PackageTags>quartz;scheduler;jobs;dashboard;aspnetcore;cron;system-text-json</PackageTags>
+    <Description>Embedded Quasar dashboard for Quartz.NET 3: manage jobs, triggers and calendars, inspect execution history with per-firing logs and live progress, all from one Minimal API route group. Ships Quartz's DI/hosting/System.Text.Json integration in-box, so the only dependency is Quartz itself - no Newtonsoft.Json. Includes a pluggable job execution store (in-memory by default).</Description>
+    <PackageTags>quartz;scheduler;jobs;dashboard;aspnetcore;cron;system-text-json;admin-ui;observability</PackageTags>
+    <PackageReleaseNotes>0.1.0 preview: embedded dashboard, pluggable execution history, per-firing job logs and progress reporting.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +23,16 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="QuartzBox.Tests" />
+  </ItemGroup>
+
+  <!--
+    包元数据资源（图标与 README）放在仓库根目录，两个包共用一份。
+    PackagePath="/" 表示落在包根目录，与 Directory.Build.props 里的
+    PackageIcon / PackageReadmeFile 文件名对应。
+  -->
+  <ItemGroup>
+    <None Include="..\..\assets\icon.png" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 
   <!--

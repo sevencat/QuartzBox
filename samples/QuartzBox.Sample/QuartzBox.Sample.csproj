@@ -7,6 +7,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\QuartzBox\QuartzBox.csproj" />
+    <!-- 业务层工程：它不引用 QuartzBox，只有宿主认识两边 -->
+    <ProjectReference Include="..\QuartzBox.Sample.Business\QuartzBox.Sample.Business.csproj" />
   </ItemGroup>
 
 </Project>

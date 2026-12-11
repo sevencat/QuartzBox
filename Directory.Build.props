@@ -13,13 +13,28 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <Version>0.1.0</Version>
+    <!--
+      首个预览版用 0.1.0-preview；发正式版时清空 VersionSuffix 即可。
+      注意：下面这些会写进 nuspec 的字段一律只用 ASCII。MSBuild 读无 BOM 的 props/csproj
+      时按系统 ANSI 解码，中文 Windows 上 © 与 — 这类字符会变成乱码进包。
+    -->
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionSuffix>preview</VersionSuffix>
     <Authors>sevencat</Authors>
     <Company>sevencat</Company>
     <Product>QuartzBox</Product>
-    <Copyright>Copyright © sevencat</Copyright>
+    <Copyright>Copyright (c) sevencat</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <NeutralLanguage>zh-Hans</NeutralLanguage>
+
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/sevencat/QuartzBox.git</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/sevencat/QuartzBox</PackageProjectUrl>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+
+    <!-- 包页面上的图标与说明：两个可打包工程各自引用仓库根目录的资源 -->
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
 </Project>

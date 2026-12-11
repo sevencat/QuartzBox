@@ -47,6 +47,9 @@ bld/
 [Ll]og/
 [Ll]ogs/
 
+# 上面两条是 Visual Studio 模板的日志目录规则，会误伤源码目录（如 History/Logs）。
+!src/**/Logs/
+
 # Build results on 'Bin' directories
 **/[Bb]in/*
 # Uncomment if you have tasks that rely on *.refresh files to move binaries

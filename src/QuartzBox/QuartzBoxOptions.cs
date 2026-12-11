@@ -108,6 +108,57 @@ public sealed class QuartzBoxOptions
     /// </summary>
     public bool CaptureJobDataMap { get; set; }
 
+    /// <summary>是否采集任务日志，默认 <see langword="true"/>。</summary>
+    /// <remarks>
+    /// 关闭后 <see cref="IJobLogger"/> 与 <c>ILogger</c> 旁路都不生效，
+    /// 执行历史里也不会出现「日志」区块。
+    /// </remarks>
+    public bool EnableJobLogs { get; set; } = true;
+
+    /// <summary>
+    /// <c>ILogger</c> 旁路的入库策略，默认 <see cref="JobLogPersistence.None"/>。
+    /// </summary>
+    /// <remarks>
+    /// 只影响旁路。<see cref="IJobLogger"/> 是显式调用，默认就入库——
+    /// 用户主动写的那行日志总该看得到。
+    /// </remarks>
+    public JobLogPersistence LogPersistence { get; set; } = JobLogPersistence.None;
+
+    /// <summary>每次执行保留的日志条数上限，默认 200。只对默认的内存存储生效。</summary>
+    public int LogCapacityPerFiring { get; set; } = 200;
+
+    /// <summary>最多保留多少次执行的日志，默认 500。超出时淘汰最久未写入的。</summary>
+    public int LogFiringCapacity { get; set; } = 500;
+
+    /// <summary>
+    /// 日志的保留时长，默认 7 天。内存存储按此裁剪，实现了
+    /// <see cref="IJobLogRetentionStore"/> 的外部存储由后台服务定期清理；
+    /// 为 <see langword="null"/> 表示不按时间裁剪。
+    /// </summary>
+    public TimeSpan? LogRetention { get; set; } = TimeSpan.FromDays(7);
+
+    /// <summary>日志写队列容量，默认 4096。满了丢弃最旧的并计数，不会阻塞任务。</summary>
+    public int LogBufferCapacity { get; set; } = 4096;
+
+    /// <summary>日志写队列的批量落库间隔，默认 500 毫秒。</summary>
+    public TimeSpan LogFlushInterval { get; set; } = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>是否采集任务进度上报，默认 <see langword="true"/>。</summary>
+    /// <remarks>
+    /// 关闭后 <see cref="IJobProgress"/> 不注册，Dashboard 的「运行中」与执行详情里不会出现进度条；
+    /// 其余功能（执行历史、日志）不受影响。
+    /// </remarks>
+    public bool EnableJobProgress { get; set; } = true;
+
+    /// <summary>
+    /// 同时跟踪进度的 firing 上限，默认 1000，超出时淘汰最久未更新的。
+    /// </summary>
+    /// <remarks>
+    /// 正常情况下只有运行中的任务占用条目，执行结束即清理；此上限是兜底，
+    /// 防止异常的收尾路径让字典无限增长。
+    /// </remarks>
+    public int ProgressCapacity { get; set; } = 1000;
+
     private static string NormalizePathBase(string value)
     {
         if (string.IsNullOrWhiteSpace(value))

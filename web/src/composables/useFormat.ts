@@ -60,3 +60,12 @@ export function formatMilliseconds(value: number | null | undefined): string {
 
   return value < 1000 ? `${Math.round(value)}ms` : `${(value / 1000).toFixed(2)}s`
 }
+
+/** 进度百分比，例如 `45%`；越界值与非法值会被夹紧。 */
+export function formatPercent(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return '0%'
+  }
+
+  return `${Math.round(Math.min(100, Math.max(0, value)))}%`
+}

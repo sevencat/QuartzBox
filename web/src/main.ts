@@ -9,7 +9,9 @@ import zhCN from 'quasar/lang/zh-CN'
 import mdiIconSet from 'quasar/icon-set/svg-mdi-v7'
 
 // 只引 Quasar 的基础样式（Sass 源文件），不引任何图标字体或 CDN 资源。
-import 'quasar/src/css/index.sass'
+// 注意不是 'quasar/src/css/index.sass'：那个是全量样式，本项目按需引入了用到的组件，
+// 理由与维护规则见该文件头部说明。
+import './styles/quasar.sass'
 
 // 项目自己的排版与状态语义（见文件头部说明）。
 import './styles/quartzbox.scss'

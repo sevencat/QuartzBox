@@ -1,0 +1,80 @@
+// Quasar 样式的按需引入。
+//
+// 为什么不用 `quasar/src/css/index.sass`：那个文件把**全部**组件的样式都 @import 进来，
+// 即使代码里从没出现过 q-tree / q-carousel / q-slider。实测全量 CSS 有 210 KB 以上，
+// 占了单文件产物的三分之一，而 package 的体积预算是 700 KB / gzip 200 KB。
+//
+// @quasar/vite-plugin 只对 **JS** 做 tree-shaking（按模板里用到的标签自动 import 组件），
+// 不会裁 CSS，所以这里手工维护一份组件清单。
+//
+// 维护规则：新增用到的 Quasar 组件时，把它的 `.sass` 加进下面的「Components」段。
+// 漏加的后果是「功能正常但样式缺失」（例如抽屉没有遮罩），不会报编译错误——
+// 改了这里就把 Dashboard 各页面都点一遍。
+//
+// 顺序不能乱：helpers → variables → normalize → 组件 → 指令/插件 → core。
+// 组件样式里引用了 variables 的变量，core 的辅助类要在最后，才能覆盖组件默认值。
+
+@import 'quasar/src/css/helpers/string.sass'
+@import 'quasar/src/css/helpers/math.sass'
+
+@import 'quasar/src/css/variables.sass'
+@import 'quasar/src/css/normalize.sass'
+
+@import 'quasar/src/components/icon/QIcon.sass'
+
+/* 面板类组件的共享位置计算（QSelect / QMenu / QDialog 都依赖） */
+@import 'quasar/src/composables/private.use-panel/use-panel.sass'
+
+/* ---------- Components ---------- */
+
+@import 'quasar/src/components/badge/QBadge.sass'
+@import 'quasar/src/components/banner/QBanner.sass'
+@import 'quasar/src/components/btn/QBtn.sass'
+@import 'quasar/src/components/btn-dropdown/QBtnDropdown.sass'
+@import 'quasar/src/components/card/QCard.sass'
+@import 'quasar/src/components/checkbox/QCheckbox.sass'
+@import 'quasar/src/components/chip/QChip.sass'
+@import 'quasar/src/components/dialog/QDialog.sass'
+/* QDrawer / QHeader / QFooter 没有独立样式，全部在 QLayout.sass 里 */
+@import 'quasar/src/components/field/QField.sass'
+@import 'quasar/src/components/inner-loading/QInnerLoading.sass'
+@import 'quasar/src/components/input/QInput.sass'
+@import 'quasar/src/components/item/QItem.sass'      /* 同时提供 QList 的样式 */
+@import 'quasar/src/components/layout/QLayout.sass'  /* 同时提供 q-page / q-page-container */
+@import 'quasar/src/components/linear-progress/QLinearProgress.sass'
+@import 'quasar/src/components/menu/QMenu.sass'
+@import 'quasar/src/components/select/QSelect.sass'
+@import 'quasar/src/components/separator/QSeparator.sass'
+@import 'quasar/src/components/skeleton/QSkeleton.sass'
+@import 'quasar/src/components/space/QSpace.sass'
+@import 'quasar/src/components/spinner/QSpinner.sass'
+@import 'quasar/src/components/stepper/QStepper.sass'
+@import 'quasar/src/components/table/QTable.sass'
+@import 'quasar/src/components/toggle/QToggle.sass'
+@import 'quasar/src/components/toolbar/QToolbar.sass'
+
+/* QSelect 的下拉列表用虚拟滚动渲染；缺了它长列表会错位 */
+@import 'quasar/src/components/virtual-scroll/QVirtualScroll.sass'
+
+/* ---------- Directives / Plugins ---------- */
+
+@import 'quasar/src/directives/ripple/Ripple.sass'
+@import 'quasar/src/plugins/dialog/component/DialogPluginComponent.sass'
+@import 'quasar/src/plugins/notify/Notify.sass'
+
+/* ---------- Core（辅助类：flex / 间距 / 颜色 / 排版 / 深色模式） ---------- */
+
+@import 'quasar/src/css/core/animations.sass'
+@import 'quasar/src/css/core/colors.sass'
+@import 'quasar/src/css/core/elevation.sass'
+@import 'quasar/src/css/core/flex.sass'
+@import 'quasar/src/css/core/helpers.sass'
+@import 'quasar/src/css/core/mouse.sass'
+@import 'quasar/src/css/core/orientation.sass'
+@import 'quasar/src/css/core/positioning.sass'
+@import 'quasar/src/css/core/size.sass'
+@import 'quasar/src/css/core/touch.sass'
+@import 'quasar/src/css/core/transitions.sass'
+@import 'quasar/src/css/core/typography.sass'
+@import 'quasar/src/css/core/visibility.sass'
+@import 'quasar/src/css/core/dark.sass'

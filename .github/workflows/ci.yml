@@ -1,0 +1,105 @@
+name: CI
+
+# 质量门禁：单测 + 前端构建 + 打包。
+# 关键顺序要求：必须先 npm run build 生成 src/QuartzBox/WebUI/index.html.gz，
+# 再 dotnet pack —— 否则发布出去的包里没有 Dashboard 页面。
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
+jobs:
+  build:
+    name: build & test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          # 与 global.json 的 8.0.416 对齐；rollForward=latestFeature 允许补丁版本浮动
+          dotnet-version: '8.0.x'
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # 前端产物是内嵌资源，必须在 dotnet build/pack 之前生成
+      - name: Build dashboard
+        working-directory: web
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+      - name: Verify embedded asset
+        run: |
+          if [ ! -f src/QuartzBox/WebUI/index.html.gz ]; then
+            echo "::error::缺少 src/QuartzBox/WebUI/index.html.gz，Dashboard 页面会 404"
+            exit 1
+          fi
+          ls -lh src/QuartzBox/WebUI/index.html.gz
+
+      - name: Restore
+        run: dotnet restore QuartzBox.sln
+
+      # TreatWarningsAsErrors 已打开：有警告即失败
+      - name: Build
+        run: dotnet build QuartzBox.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test tests/QuartzBox.Tests/QuartzBox.Tests.csproj -c Release --no-build
+
+      # FreeSql 包的测试用内存 SQLite，不需要外部数据库
+      - name: Test (FreeSql)
+        run: dotnet test tests/QuartzBox.Freesql.Tests/QuartzBox.Freesql.Tests.csproj -c Release --no-build
+
+      # 逐个工程打包：sln 级 pack 会给非打包工程刷「已禁用打包」的警告
+      - name: Pack
+        run: |
+          dotnet pack src/QuartzBox/QuartzBox.csproj -c Release -o artifacts/packages --no-build
+          dotnet pack src/QuartzBox.Freesql/QuartzBox.Freesql.csproj -c Release -o artifacts/packages --no-build
+
+      - name: Inspect packages
+        run: |
+          set -e
+          for pkg in artifacts/packages/*.nupkg; do
+            echo "--- $pkg"
+            unzip -l "$pkg" | sed -n '1,40p'
+            # 图标与 README 必须真的进包，否则 nuget.org 上的包页面是空白
+            unzip -l "$pkg" | grep -q 'icon.png' || { echo "::error::$pkg 缺少 icon.png"; exit 1; }
+            unzip -l "$pkg" | grep -q 'README.md' || { echo "::error::$pkg 缺少 README.md"; exit 1; }
+          done
+
+      # 页面是编译进程序集的嵌入资源，不在包文件清单里，所以要检查 DLL
+      - name: Verify embedded dashboard
+        run: |
+          set -e
+          for dll in src/QuartzBox/bin/Release/net8.0/QuartzBox.dll \
+                     src/QuartzBox.Freesql/bin/Release/net8.0/QuartzBox.Freesql.dll; do
+            grep -qa 'QuartzBox.WebUI.index.html.gz' "$dll" \
+              || { echo "::error::$dll 未嵌入 index.html.gz，Dashboard 会 404"; exit 1; }
+            echo "ok: $dll"
+          done
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nupkg
+          path: artifacts/packages/*.nupkg
+          if-no-files-found: error
+          retention-days: 14

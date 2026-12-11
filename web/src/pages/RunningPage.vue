@@ -49,6 +49,24 @@
             {{ zhCN.running.fireTime }} {{ formatDateTime(item.fireTimeUtc) }}
             · {{ zhCN.running.elapsed }} {{ formatDuration(item.elapsedSeconds) }}
           </q-item-label>
+
+          <!-- 进度：任务用 IJobProgress 上报后才有；没上报过就不占位置。 -->
+          <div v-if="item.progress" class="q-mt-xs">
+            <div class="row items-center no-wrap q-gutter-xs">
+              <q-linear-progress
+                :value="item.progress.percent / 100"
+                size="6px"
+                rounded
+                class="col"
+                :color="item.progress.percent >= 100 ? 'positive' : 'primary'"
+                :aria-label="zhCN.running.progress"
+              />
+              <span class="text-caption qb-mono">{{ formatPercent(item.progress.percent) }}</span>
+            </div>
+            <div v-if="item.progress.message" class="text-caption qb-muted q-mt-xs">
+              {{ item.progress.message }}
+            </div>
+          </div>
         </q-item-section>
 
         <q-item-section side top>
@@ -75,7 +93,7 @@ import { mdiAlertCircleOutline, mdiInformationOutline, mdiProgressClock, mdiRefr
 
 import { api } from '@/api/client'
 import type { Meta } from '@/api/types'
-import { formatDateTime, formatDuration } from '@/composables/useFormat'
+import { formatDateTime, formatDuration, formatPercent } from '@/composables/useFormat'
 import { useResource } from '@/composables/useResource'
 import { zhCN } from '@/i18n/zh-CN'
 import { levelClass } from '@/theme/status'
@@ -92,6 +110,14 @@ interface RunningFiring {
   elapsedSeconds: number
   refireCount: number
   recovering: boolean
+  progress?: ProgressInfo | null
+}
+
+/** 任务上报的进度快照；只有运行中、且任务调过 IJobProgress 才有。 */
+interface ProgressInfo {
+  percent: number
+  message?: string | null
+  updatedAtUtc: string
 }
 
 interface RunningPayload {

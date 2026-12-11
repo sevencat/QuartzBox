@@ -84,6 +84,9 @@ internal static class ApiContracts
         string? Cron,
         IReadOnlyList<string> UsedByTriggers);
 
+    /// <summary>运行中任务的进度快照。与 <see cref="JobProgressSnapshot"/> 的区别是不带 firing id（外层已有）。</summary>
+    internal sealed record ProgressInfo(double Percent, string? Message, DateTimeOffset UpdatedAtUtc);
+
     /// <summary>运行中的 firing。</summary>
     internal sealed record RunningFiring(
         string FireInstanceId,
@@ -96,7 +99,8 @@ internal static class ApiContracts
         DateTimeOffset? ScheduledFireTimeUtc,
         double ElapsedSeconds,
         int RefireCount,
-        bool Recovering);
+        bool Recovering,
+        ProgressInfo? Progress);
 
     /// <summary>执行历史列表项。</summary>
     internal sealed record ExecutionListItem(

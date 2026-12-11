@@ -55,6 +55,7 @@ internal sealed class QuartzBoxExecutionListener : IJobListener, ITriggerListene
         Capture(
             (listener, ctx) => JobExecutionCapture.CreateFinished(ctx, jobException, listener.SchedulerNameOf(ctx), listener.captureJobDataMap),
             context);
+
         return Task.CompletedTask;
     }
 

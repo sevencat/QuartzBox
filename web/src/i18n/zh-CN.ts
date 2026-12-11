@@ -179,6 +179,7 @@ export const zhCN = {
     interruptConfirm: '将中断该次执行（不影响后续计划）。',
     empty: '当前没有正在执行的任务。',
     total: '共',
+    progress: '执行进度',
   },
   history: {
     status: '状态',
@@ -207,6 +208,12 @@ export const zhCN = {
     page: '第',
     prev: '上一页',
     next: '下一页',
+    logs: '任务日志',
+    noLogs: '本次执行没有记录日志。',
+    logsTruncated: '只显示最近的 500 条；更早的日志未加载。',
+    progress: '进度',
+    live: '实时',
+    waitingLogs: '正在等待日志…',
   },
   actions: {
     timestamp: '时间',
@@ -297,11 +304,6 @@ export const zhCN = {
     total: '总次数',
     unsupported: '当前存储不支持统计。',
     empty: '该时间范围内没有执行记录。',
-  },
-  placeholder: {
-    heading: '页面开发中',
-    body: '数据接口已就绪，界面将在后续任务中补齐。',
-    endpoints: '可用接口',
   },
 } as const
 

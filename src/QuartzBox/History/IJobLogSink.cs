@@ -20,12 +20,20 @@ public sealed record JobLogEntry(
     string Message);
 
 /// <summary>
-/// 运行中任务日志的接收端。预留给后续的实时日志（SSE）功能，
-/// 当前版本不注册实现，因此本接口不会被调用。
+/// 实时日志的接收端：每条日志在<b>入库之前</b>先交给它一次，用于推送给正在看的浏览器。
 /// </summary>
 /// <remarks>
-/// 之所以提前定义：实时日志需要把 <see cref="ILoggerProvider"/> 里的日志按当前的 firing 归类，
-/// 那部分要在采集侧预留归属信息，与存储契约解耦。
+/// <para>
+/// 默认实现是内部的 <c>JobLogStreamHub</c>，由 <c>GET /api/executions/{id}/stream</c>（SSE）消费。
+/// 宿主可以注册自己的实现覆盖它——例如转发到已有的消息总线或日志聚合服务。
+/// </para>
+/// <para>
+/// <b>实现必须快速返回</b>：调用方是任务线程，慢实现会直接拖慢任务。
+/// 需要异步动作时自己入队，不要在这里 await。
+/// </para>
+/// <para>
+/// 没有注册实现时（例如宿主显式移除）采集侧会跳过这一步，日志照常入库。
+/// </para>
 /// </remarks>
 public interface IJobLogSink
 {

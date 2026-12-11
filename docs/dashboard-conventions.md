@@ -12,8 +12,24 @@
   产物里不得出现 `fonts.googleapis`、`<script src=`、`<link rel="stylesheet"` 之类的外部引用。
 - **不引图表库**：24 小时柱状图与状态直方图用纯 CSS/SVG 画，控制单文件体积。
 - **单文件产物**：`vite-plugin-singlefile` + `assetsInlineLimit: Infinity`，产物只有一个 `index.html`。
+- **Quasar 样式按需引入**：`src/main.ts` 引的是 `src/styles/quasar.sass`，不是 `quasar/src/css/index.sass`。
+  `@quasar/vite-plugin` 只对 **JS** 做 tree-shaking（按模板标签自动 import 组件），**不会裁 CSS**；
+  全量 `index.sass` 会把 q-tree / q-carousel / q-slider 等从没用过的组件样式一起打进来，
+  实测多出约 63 KB（gzip 约 11 KB）。
 
-当前体积约 557 KB / gzip 159 KB。新增页面后如果超过 700 KB（gzip 200 KB），先查是不是误引了大依赖。
+**新增用到的 Quasar 组件时，必须把它的 `.sass` 加进 `web/src/styles/quasar.sass` 的组件清单。**
+漏加的后果是「功能正常但样式缺失」（抽屉没遮罩、卡片没圆角），不会报编译错误。
+几个组件的样式归属容易搞错：
+
+| 用到 | 实际样式在 |
+|---|---|
+| `q-drawer` / `q-header` / `q-footer` / `q-page` / `q-page-container` | `components/layout/QLayout.sass` |
+| `q-list` | `components/item/QItem.sass` |
+| `q-space` | `components/space/QSpace.sass` |
+| `q-select` 的下拉列表 | 还需要 `components/virtual-scroll/QVirtualScroll.sass` |
+
+当前体积约 634 KB / gzip 187 KB（预算 700 KB / gzip 200 KB，余量约 66 KB）。
+超预算时先查是不是误引了大依赖或漏裁了组件样式，再考虑别的办法，不要直接放宽这条线。
 
 ## 2. 排版
 
@@ -86,6 +102,6 @@
 
 ## 7. 文案
 
-全部集中在 `src/i18n/zh-CN.ts`，按页面分组（`app` / `nav` / `overview` / `diagnostics` / `agenda` / `placeholder`）。
+全部集中在 `src/i18n/zh-CN.ts`，按页面分组（`app` / `nav` / `overview` / `jobs` / `triggers` / `history` / `running` / `calendars` / `agenda` / `diagnostics` / `actions` / `createJob`）。
 新增页面时在里面加一组，不要在模板里写中文字面量。
 预留了 `Messages` 类型导出，加英文时并行写一份 `en-US.ts` 即可。
