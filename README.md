@@ -356,9 +356,54 @@ var app = builder.Build();
 app.MapQuartzBox();
 ```
 
+如果注册时 `IFreeSql` 还没有（例如交给容器创建，或连接串要等配置就绪），**不要传实例**，改用延迟重载：
+
+```csharp
+// 让容器建 IFreeSql（注册期完全不连数据库）
+builder.Services.AddSingleton<IFreeSql>(sp => new FreeSqlBuilder()
+    .UseConnectionString(DataType.Sqlite, sp.GetRequiredService<IConfiguration>()["Db"])
+    .Build());
+
+builder.Services.AddQuartzBoxFreeSql(
+    ensureQuartzSchema: true,
+    options => options.Title = "我的调度面板");
+
+// 或者自己控制实例、不放进容器
+builder.Services.AddQuartzBoxFreeSql(
+    _ => new FreeSqlBuilder().UseConnectionString(DataType.Sqlite, conn).Build(),
+    ensureQuartzSchema: true);
+```
+
+两种写法的区别只有「什么时候连数据库」：
+
+| 传参 | 建表时机 | 适用 |
+|---|---|---|
+| `IFreeSql` 实例 | **注册期同步执行**，连不上立刻抛 | 实例已经建好 |
+| 不传 / 传 `Func<IServiceProvider, IFreeSql>` | **宿主启动阶段**，由托管服务完成 | 实例由容器创建，或要延迟读配置 |
+
+延迟路径下建表仍然**早于调度器启动**（建表服务注册在 `QuartzHostedService` 之前，启动顺序按注册顺序），所以「表不存在」的失败依然在启动阶段暴露，不会拖到第一个任务跑完。
+
 - 历史表用 **CodeFirst** 自动建（表名固定 `quartz_box_execution`），任何 FreeSql provider 都行，具体 provider 包由使用方自选。
+- **自动建 Quartz 表只支持 SQLite / MySQL / PostgreSQL**。其他 provider（SQL Server、Oracle、达梦等）会直接抛 `NotSupportedException`，请改用官方 `tables_*.sql` 脚本并把这个参数设为 `false`——它们的标识符大小写与类型映射各不相同，没实测过就不给一套可能错的 DDL。
 - `ensureQuartzSchema: true` 会用 FreeSql CodeFirst 建 Quartz 自己的 11 张 `QRTZ_*` 表，**只建不删**：表已存在就完全不动，不会清数据。也可以继续用官方 SQL 脚本自己建，把这个参数保持 `false`。
 - 不想自动建表时 `configureStore: store => store.SyncStructure = false`，然后自己跑建表 SQL。
+- 容器里已经注册过 `IFreeSql` 时**以宿主的为准**，延迟重载不会覆盖它。
+
+### PostgreSQL 的标识符必须是小写
+
+Quartz 的 `PostgreSQLDelegate` 用**不带引号**的 SQL（`SELECT ... FROM QRTZ_LOCKS`），PostgreSQL 会把未引用的标识符折叠成小写，实际查找的是 `qrtz_locks`。所以 PG 上的表名和列名必须建成小写——建表时 `QuartzSchemaInitializer` 会自动处理：
+
+- 打开 `CodeFirst.IsSyncStructureToLower`，让表名与列名都落成小写；
+- 同步结束后恢复开关与表名（FreeSql 的实体元数据按类型共享，不还原会影响同进程的其他实例）。
+
+MySQL 相反，官方脚本用大写 `QRTZ_JOB_DETAILS`，Linux 上表名区分大小写，所以保持大写。SQLite 两者皆可。
+
+### 级联删除
+
+Quartz 删触发器时只删 `QRTZ_TRIGGERS` 主表，四张子表（`SIMPLE` / `SIMPROP` / `CRON` / `BLOB`）靠数据库的 `ON DELETE CASCADE` 清。没有这一层，删触发器会留下孤儿子行，同名触发器重建时撞主键。
+
+- **PostgreSQL / MySQL**：建 `ON DELETE CASCADE` 外键（与官方脚本一致），建前查 `information_schema` 避免重复。
+- **SQLite**：外键要 `PRAGMA foreign_keys=ON` 才生效而 Quartz 不会开，改用等价的触发器。
 
 时间列存 **Unix 毫秒**（`long`）而不是 `DATETIME`：SQLite / MySQL / SQL Server 的日期类型默认都不带毫秒，同一秒内多次触发会失去顺序。
 

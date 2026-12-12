@@ -431,3 +431,4 @@ FodyWeavers.xsd
 
 # 前端临时构建产物（最终产物是 src/QuartzBox/WebUI/index.html.gz，需要提交）
 web/dist/
+/.idea

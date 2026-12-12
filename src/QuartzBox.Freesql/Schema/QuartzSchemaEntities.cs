@@ -226,11 +226,12 @@ public sealed class QrtzSimpropTrigger
     public long? LongProp2 { get; set; }
 
     /// <summary>DEC_PROP_1。</summary>
-    [Column(Name = "DEC_PROP_1", IsNullable = true)]
+    /// <remarks>精度对齐官方脚本的 <c>DECIMAL(13,4)</c>，否则默认精度会截断小数位。</remarks>
+    [Column(Name = "DEC_PROP_1", Precision = 13, Scale = 4, IsNullable = true)]
     public decimal? DecProp1 { get; set; }
 
     /// <summary>DEC_PROP_2。</summary>
-    [Column(Name = "DEC_PROP_2", IsNullable = true)]
+    [Column(Name = "DEC_PROP_2", Precision = 13, Scale = 4, IsNullable = true)]
     public decimal? DecProp2 { get; set; }
 
     /// <summary>BOOL_PROP_1。</summary>

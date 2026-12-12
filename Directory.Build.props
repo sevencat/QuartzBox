@@ -14,12 +14,24 @@
 
   <PropertyGroup>
     <!--
-      首个预览版用 0.1.0-preview；发正式版时清空 VersionSuffix 即可。
+      这里写的是「下一个要发布的版本」，不是「已经发布的版本」。
+
+      规则：每次发布前必须 bump VersionSuffix，已发布过的版本号不能复用。
+      nuget.org 的版本不可变，重复推同一版本会被拒；而开启「跳过重复」开关虽然返回 0，
+      实际什么都没传——线上还是旧包，非常容易误判。所以：
+        - 0.1.0-preview     已发布
+        - 0.1.0-preview.1   本地构建/冒烟用过，内容已被后续改动超越，不复用
+        - 0.1.0-preview.2   当前要发布的版本（PG/MySQL 建表、延迟解析 IFreeSql）
+      发正式版时把 VersionSuffix 清空即可。
+
+      scripts/release.ps1 会在推送前查 nuget.org，发现版本已占用就中止，逼你改这里。
+
       注意：下面这些会写进 nuspec 的字段一律只用 ASCII。MSBuild 读无 BOM 的 props/csproj
       时按系统 ANSI 解码，中文 Windows 上 © 与 — 这类字符会变成乱码进包。
+      同理，XML 注释里不能出现连续两个减号（XML 规范禁止），写命令行开关时用反引号包起来。
     -->
     <VersionPrefix>0.1.0</VersionPrefix>
-    <VersionSuffix>preview</VersionSuffix>
+    <VersionSuffix>preview.3</VersionSuffix>
     <Authors>sevencat</Authors>
     <Company>sevencat</Company>
     <Product>QuartzBox</Product>

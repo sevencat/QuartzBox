@@ -7,7 +7,7 @@
     <IsPackable>true</IsPackable>
     <Description>Embedded Quasar dashboard for Quartz.NET 3: manage jobs, triggers and calendars, inspect execution history with per-firing logs and live progress, all from one Minimal API route group. Ships Quartz's DI/hosting/System.Text.Json integration in-box, so the only dependency is Quartz itself - no Newtonsoft.Json. Includes a pluggable job execution store (in-memory by default).</Description>
     <PackageTags>quartz;scheduler;jobs;dashboard;aspnetcore;cron;system-text-json;admin-ui;observability</PackageTags>
-    <PackageReleaseNotes>0.1.0 preview: embedded dashboard, pluggable execution history, per-firing job logs and progress reporting.</PackageReleaseNotes>
+    <PackageReleaseNotes>0.1.0-preview.2: refreshed embedded dashboard asset (removed an unused placeholder page) and documentation clarifications. Functional changes in this release are in Sevencat.QuartzBox.Freesql (PostgreSQL/MySQL schema bootstrap, deferred IFreeSql).</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

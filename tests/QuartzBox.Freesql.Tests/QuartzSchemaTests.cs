@@ -1,3 +1,5 @@
+using FreeSql;
+
 using QuartzBox.Freesql.Schema;
 
 using Xunit;
@@ -178,5 +180,64 @@ public sealed class QuartzSchemaTests : IDisposable
         Assert.Contains("IDX_QRTZ_T_J", indexes);
         Assert.Contains("IDX_QRTZ_T_NEXT_FIRE_TIME", indexes);
         Assert.Contains("IDX_QRTZ_J_G_N", indexes);
+    }
+
+    [Fact]
+    public async Task Ensure_DoesNotLeakTheLowercaseSwitch()
+    {
+        // 小写开关是 IFreeSql 实例级的全局设置，PG 路径会临时打开它。
+        // 无论哪个 provider，方法返回后都必须恢复，否则宿主自己的实体会被改成小写。
+        var before = database.Fsql.CodeFirst.IsSyncStructureToLower;
+
+        await QuartzSchemaInitializer.EnsureAsync(database.Fsql);
+
+        Assert.Equal(before, database.Fsql.CodeFirst.IsSyncStructureToLower);
+    }
+
+    [Fact]
+    public async Task LowercaseSwitch_ActuallyLowercasesDdl()
+    {
+        // PG 路径依赖这个行为：进入小写作用域后 CodeFirst 建出来的是小写表名与列名。
+        // SQLite 不区分大小写，正好能在这里验证生产代码里那个作用域确实生效
+        // （直接调用 QuartzSchemaInitializer 的内部方法，而不是另写一份等价逻辑）。
+        Assert.False(database.Fsql.CodeFirst.IsSyncStructureToLower);
+
+        using (QuartzSchemaInitializer.EnterLowerCaseScope(database.Fsql, DataType.PostgreSQL))
+        {
+            Assert.True(database.Fsql.CodeFirst.IsSyncStructureToLower);
+
+            database.Fsql.CodeFirst.SyncStructure<QrtzLock>();
+        }
+
+        // 离开作用域后必须恢复，否则宿主自己的实体会被改成小写。
+        Assert.False(database.Fsql.CodeFirst.IsSyncStructureToLower);
+
+        var names = await database.Fsql.Ado.QueryAsync<string>(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND lower(name) = 'qrtz_locks';");
+
+        // 表名应落成小写，这样 Quartz 在 PG 上不带引号的 SQL 才找得到。
+        Assert.Contains("qrtz_locks", names);
+
+        var columns = await database.Fsql.Ado.QueryAsync<string>(
+            "SELECT name FROM pragma_table_info('qrtz_locks');");
+
+        Assert.All(columns, static column => Assert.Equal(column.ToLowerInvariant(), column));
+    }
+
+    [Fact]
+    public async Task LowercaseScope_RestoresTableNamesForOtherInstances()
+    {
+        // FreeSql 的实体元数据按类型共享，作用域必须把表名也还原，
+        // 否则同进程里别的 SQLite 宿主会跟着建出小写表。
+        using (QuartzSchemaInitializer.EnterLowerCaseScope(database.Fsql, DataType.PostgreSQL))
+        {
+        }
+
+        await QuartzSchemaInitializer.EnsureAsync(database.Fsql);
+
+        var tables = await GetTablesAsync();
+
+        Assert.Contains("QRTZ_LOCKS", tables);
+        Assert.DoesNotContain("qrtz_locks", tables);
     }
 }

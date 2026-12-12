@@ -26,6 +26,25 @@ builder.Services.AddSingleton<IJobExecutionStore>(new MyJobExecutionStore(connec
 
 `AddQuartzBoxFreeSql` 已经处理好顺序（内部先注册存储再调 `AddQuartzBox`），不需要手动插队。
 
+它的两个参数形态也决定了**建表时机**：
+
+| 传参 | 建表时机 |
+|---|---|
+| `IFreeSql` 实例 | 注册期同步执行（连不上库立刻抛） |
+| 不传实例 / 传 `Func<IServiceProvider, IFreeSql>` | 宿主启动阶段，由一个托管服务完成，仍早于调度器启动 |
+
+注册时 `IFreeSql` 还没建好（交给容器创建、或要读配置拼连接串）就用延迟形态，别在注册期自己 `Build()` 一个出来。
+
+自动建 `QRTZ_*` 表**只支持 SQLite / MySQL / PostgreSQL**，其他 provider 会抛 `NotSupportedException`（宁可报错也不给一套没验证过的 DDL）。三种 provider 的差异集中在 `QuartzSchemaDialect`：
+
+| | 标识符大小写 | 级联删除 |
+|---|---|---|
+| SQLite | 保持大写（不区分大小写） | 触发器（外键默认不生效） |
+| MySQL | 保持大写（Linux 上表名区分大小写） | `ON DELETE CASCADE` 外键 |
+| PostgreSQL | **转小写**（Quartz 的 SQL 不带引号，会被折叠成小写） | `ON DELETE CASCADE` 外键 |
+
+PG 的小写处理会在建表期间打开 `CodeFirst.IsSyncStructureToLower`，结束后连同表名一起还原——FreeSql 的实体元数据按类型共享，不还原会影响同进程的其他实例。
+
 ---
 
 ## 2. 三个必须实现的方法
