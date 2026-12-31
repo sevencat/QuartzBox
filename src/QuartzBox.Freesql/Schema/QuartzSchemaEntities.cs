@@ -91,11 +91,11 @@ public sealed class QrtzTrigger
     [Column(Name = "DESCRIPTION", StringLength = 250, IsNullable = true)]
     public string? Description { get; set; }
 
-    /// <summary>NEXT_FIRE_TIME（Unix 毫秒）。</summary>
+    /// <summary>NEXT_FIRE_TIME（UTC ticks）。</summary>
     [Column(Name = "NEXT_FIRE_TIME", IsNullable = true)]
     public long? NextFireTime { get; set; }
 
-    /// <summary>PREV_FIRE_TIME（Unix 毫秒）。</summary>
+    /// <summary>PREV_FIRE_TIME（UTC ticks）。</summary>
     [Column(Name = "PREV_FIRE_TIME", IsNullable = true)]
     public long? PrevFireTime { get; set; }
 
@@ -111,11 +111,11 @@ public sealed class QrtzTrigger
     [Column(Name = "TRIGGER_TYPE", StringLength = 8)]
     public string TriggerType { get; set; } = string.Empty;
 
-    /// <summary>START_TIME（Unix 毫秒）。</summary>
+    /// <summary>START_TIME（UTC ticks）。</summary>
     [Column(Name = "START_TIME")]
     public long StartTime { get; set; }
 
-    /// <summary>END_TIME（Unix 毫秒）。</summary>
+    /// <summary>END_TIME（UTC ticks）。</summary>
     [Column(Name = "END_TIME", IsNullable = true)]
     public long? EndTime { get; set; }
 
@@ -127,10 +127,10 @@ public sealed class QrtzTrigger
     [Column(Name = "MISFIRE_INSTR", IsNullable = true)]
     public int? MisfireInstr { get; set; }
 
-    /// <summary>MISFIRE_ORIG_FIRE_TIME（Unix 毫秒）。</summary>
+    /// <summary>MISFIRE_ORIG_FIRE_TIME（UTC ticks）。</summary>
     /// <remarks>
     /// 官方脚本在 SQL Server / PostgreSQL / MySQL 上都写 <c>BIGINT</c>（SQLite 的 INTEGER 也是 64 位），
-    /// 用 int 会溢出——Unix 毫秒约 1.7e12，远超 int 上限。
+    /// 用 int 会溢出——UTC ticks 约 6.4e17，远超 int 上限。
     /// </remarks>
     [Column(Name = "MISFIRE_ORIG_FIRE_TIME", IsNullable = true)]
     public long? MisfireOrigFireTime { get; set; }
@@ -350,11 +350,11 @@ public sealed class QrtzFiredTrigger
     [Column(Name = "INSTANCE_NAME", StringLength = 200)]
     public string InstanceName { get; set; } = string.Empty;
 
-    /// <summary>FIRED_TIME（Unix 毫秒）。</summary>
+    /// <summary>FIRED_TIME（UTC ticks）。</summary>
     [Column(Name = "FIRED_TIME")]
     public long FiredTime { get; set; }
 
-    /// <summary>SCHED_TIME（Unix 毫秒）。</summary>
+    /// <summary>SCHED_TIME（UTC ticks）。</summary>
     [Column(Name = "SCHED_TIME")]
     public long SchedTime { get; set; }
 
@@ -399,7 +399,7 @@ public sealed class QrtzSchedulerState
     [Column(Name = "INSTANCE_NAME", StringLength = 200, IsPrimary = true)]
     public string InstanceName { get; set; } = string.Empty;
 
-    /// <summary>LAST_CHECKIN_TIME（Unix 毫秒）。</summary>
+    /// <summary>LAST_CHECKIN_TIME（UTC ticks）。</summary>
     [Column(Name = "LAST_CHECKIN_TIME")]
     public long LastCheckinTime { get; set; }
 

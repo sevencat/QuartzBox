@@ -5,9 +5,9 @@
     <!-- 工程名/程序集名保持 QuartzBox.Freesql，只有 NuGet 包加 Sevencat 前缀 -->
     <PackageId>Sevencat.QuartzBox.Freesql</PackageId>
     <IsPackable>true</IsPackable>
-    <Description>QuartzBox with a FreeSql-backed job execution history: CodeFirst creates the table automatically, and the full embedded Quasar dashboard (jobs, triggers, calendars, history, per-firing logs, progress) comes with it. Optionally creates Quartz's own QRTZ_* tables through CodeFirst - supported on SQLite, MySQL and PostgreSQL. Provides the same API surface as Sevencat.QuartzBox, so the two packages must NOT be referenced together.</Description>
+    <Description>QuartzBox with FreeSql persistence: job execution history, an optional FreeSql-backed Quartz job store (FreeSqlJobStore, an IJobStore alternative to RAMJobStore/AdoJobStore) with automatic CodeFirst creation of the QRTZ_* tables, and the full embedded Quasar dashboard (jobs, triggers, calendars, history, per-firing logs, progress). Provides the same API surface as Sevencat.QuartzBox, so the two packages must NOT be referenced together.</Description>
     <PackageTags>quartz;scheduler;jobs;dashboard;freesql;orm;codefirst;postgresql;mysql;sqlite;aspnetcore;cron;admin-ui</PackageTags>
-    <PackageReleaseNotes>0.1.0-preview.2: QRTZ_* bootstrap now supports PostgreSQL and MySQL alongside SQLite (lowercase identifiers and cascade foreign keys per provider), and AddQuartzBoxFreeSql accepts a deferred IFreeSql (container-resolved or factory) so registration no longer needs a live database.</PackageReleaseNotes>
+    <PackageReleaseNotes>0.2.0: added FreeSqlJobStore, a FreeSql-backed Quartz IJobStore (UseFreeSqlJobStore) that persists jobs, triggers, calendars, paused groups and firing records in the QRTZ_* tables, reusing the CodeFirst schema bootstrap. Single-node implementation, end-to-end verified on SQLite. Also corrects schema time-column comments to UTC ticks.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

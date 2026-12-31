@@ -22,7 +22,7 @@
 ## 快速开始
 
 ```bash
-dotnet add package Sevencat.QuartzBox --version 0.1.0-preview
+dotnet add package Sevencat.QuartzBox --version 0.2.0
 ```
 
 ```csharp
@@ -339,7 +339,7 @@ Content-Type: application/json
 ## FreeSql 包
 
 ```bash
-dotnet add package Sevencat.QuartzBox.Freesql --version 0.1.0-preview
+dotnet add package Sevencat.QuartzBox.Freesql --version 0.2.0
 ```
 
 ```csharp
@@ -388,6 +388,32 @@ builder.Services.AddQuartzBoxFreeSql(
 - `ensureQuartzSchema: true` 会用 FreeSql CodeFirst 建 Quartz 自己的 11 张 `QRTZ_*` 表，**只建不删**：表已存在就完全不动，不会清数据。也可以继续用官方 SQL 脚本自己建，把这个参数保持 `false`。
 - 不想自动建表时 `configureStore: store => store.SyncStructure = false`，然后自己跑建表 SQL。
 - 容器里已经注册过 `IFreeSql` 时**以宿主的为准**，延迟重载不会覆盖它。
+
+### 用 FreeSql 持久化 Quartz 任务（FreeSqlJobStore）
+
+除了执行历史，Quartz 自己的任务、触发器、日历也能落 FreeSql。`FreeSqlJobStore` 是一个 `IJobStore` 实现，地位相当于内置的内存存储（`RAMJobStore`）与 `AdoJobStore`，但读写全部走 FreeSql 实体，复用同一套 `QRTZ_*` 表（首次初始化时自动建表，只建不删）：
+
+```csharp
+builder.Services.AddQuartzBoxFreeSql(
+    fsql,
+    ensureQuartzSchema: true,
+    options =>
+    {
+        options.ConfigureQuartz = quartz =>
+        {
+            quartz.UseFreeSqlJobStore(store =>
+            {
+                store.MisfireThreshold = TimeSpan.FromSeconds(5);
+            });
+        };
+    });
+```
+
+- 调度数据持久化到 `QRTZ_*` 表：重启后任务、触发器、日历、暂停组都还在；一次性触发器执行完会被清理。
+- 时间列与 `AdoJobStore` 一致使用 UTC ticks；触发器类型判别符为 `SIMPLE` / `CRON` / `CAL_INT` / `DAILY_I` / `RECUR` / `BLOB`，子表字段映射与 AdoJobStore 保持一致。
+- **单节点实现**（`Clustered == false`）：内部用异步信号量串行化操作，不参与 Quartz 集群心跳/行锁协议；启动时会清理上次异常退出遗留的 firing 记录并恢复被阻塞的触发器。
+- 通过依赖注入创建，需要容器能解析 `IFreeSql`；`AddQuartzBoxFreeSql(fsql)` 与工厂/容器重载都会注册它。仅支持默认调度器（命名调度器由 `StdSchedulerFactory` 反射实例化，不走依赖注入）。
+- 目前 SQLite 已做端到端验证；MySQL / PostgreSQL 沿用同一套表结构约定，运行期读写尚未在真实服务器上验证。
 
 ### PostgreSQL 的标识符必须是小写
 

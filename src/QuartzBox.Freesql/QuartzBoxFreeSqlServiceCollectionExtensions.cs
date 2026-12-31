@@ -105,6 +105,10 @@ public static class QuartzBoxFreeSqlServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(fsql);
 
+        // UseFreeSqlJobStore 等基于依赖注入的组件需要从容器解析 IFreeSql；
+        // 宿主已经注册过 IFreeSql 时保留宿主的实例。
+        services.TryAddSingleton<IFreeSql>(fsql);
+
         // 先确保 Quartz 的调度表：必须在调度器启动之前完成，失败也要早于其他初始化暴露。
         if (ensureQuartzSchema)
         {
